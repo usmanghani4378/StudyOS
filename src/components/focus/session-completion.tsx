@@ -1,0 +1,233 @@
+"use client";
+
+import { useState } from "react";
+
+import { finishSessionAction } from "@/lib/actions/study";
+import { Button } from "@/components/ui/button";
+import type { SessionDifficulty } from "@/lib/db/schema";
+import { formatDurationMs } from "@/lib/dates";
+import type { SessionView } from "@/lib/services/sessions";
+import { useAction } from "@/lib/use-action";
+import { cn } from "@/lib/utils";
+
+/**
+ * The completion flow: quick enough that students use it, specific enough
+ * to become evidence. Duration is stated, not entered — the timestamps
+ * already know. Everything except saving is optional.
+ */
+export function SessionCompletion({
+  view,
+  elapsedMs,
+  onDone,
+}: {
+  view: SessionView;
+  elapsedMs: number;
+  onDone: () => void;
+}) {
+  const save = useAction(finishSessionAction);
+
+  const [notes, setNotes] = useState("");
+  const [understanding, setUnderstanding] = useState<number | null>(null);
+  const [confidence, setConfidence] = useState<number | null>(null);
+  const [difficulty, setDifficulty] = useState<SessionDifficulty | null>(null);
+  const [needsRevision, setNeedsRevision] = useState(false);
+  const [mistake, setMistake] = useState("");
+  const [completeTask, setCompleteTask] = useState(view.task !== null);
+
+  async function handleSave() {
+    const result = await save.run({
+      id: view.session.id,
+      notes: notes.trim() || undefined,
+      understanding,
+      confidence,
+      difficulty,
+      needsRevision,
+      mistake: mistake.trim() || undefined,
+      completeTask: completeTask && view.task !== null,
+    });
+    if (result.ok) onDone();
+  }
+
+  return (
+    <div className="animate-fade-in flex flex-1 flex-col items-center justify-center overflow-y-auto px-8 py-10">
+      <div className="w-full max-w-[520px]">
+        <p className="text-2xs text-ink-500 text-center font-mono tracking-[0.12em] uppercase">
+          Session complete
+        </p>
+        <p className="tnum text-ink-950 mt-3 text-center font-mono text-[40px] leading-none font-light tracking-tight">
+          {formatDurationMs(elapsedMs)}
+        </p>
+        <p className="text-ink-600 mt-2 text-center text-[13px]">
+          {view.subject?.code ?? "Study"}
+          {view.topic ? ` · ${view.topic.title}` : ""}
+        </p>
+
+        <div className="mt-8 space-y-5">
+          <Field label="What did you accomplish?" hint="Optional">
+            <textarea
+              value={notes}
+              onChange={(event) => setNotes(event.target.value)}
+              rows={2}
+              placeholder="Finished problem set 3.2; derived the first law from the closed-system case."
+              aria-label="What did you accomplish"
+              className={textInput}
+            />
+          </Field>
+
+          <div className="grid grid-cols-2 gap-5">
+            <Field label="Understanding">
+              <Scale value={understanding} onChange={setUnderstanding} />
+            </Field>
+            <Field label="Confidence">
+              <Scale value={confidence} onChange={setConfidence} />
+            </Field>
+          </div>
+
+          <div className="grid grid-cols-2 gap-5">
+            <Field label="Difficulty">
+              <div role="group" aria-label="Difficulty" className="flex gap-1.5">
+                {(["easy", "medium", "hard"] as const).map((level) => (
+                  <button
+                    key={level}
+                    type="button"
+                    aria-pressed={difficulty === level}
+                    onClick={() => setDifficulty(level)}
+                    className={cn(
+                      "h-8 flex-1 rounded-sm border text-xs capitalize transition-colors",
+                      difficulty === level
+                        ? "border-accent-600 bg-accent-50 text-accent-800 font-medium"
+                        : "border-ink-300 text-ink-700 hover:bg-ink-50 bg-white",
+                    )}
+                  >
+                    {level}
+                  </button>
+                ))}
+              </div>
+            </Field>
+            <Field label="Needs revision?">
+              <div role="group" aria-label="Needs revision" className="flex gap-1.5">
+                {[false, true].map((value) => (
+                  <button
+                    key={String(value)}
+                    type="button"
+                    aria-pressed={needsRevision === value}
+                    onClick={() => setNeedsRevision(value)}
+                    className={cn(
+                      "h-8 flex-1 rounded-sm border text-xs transition-colors",
+                      needsRevision === value
+                        ? "border-accent-600 bg-accent-50 text-accent-800 font-medium"
+                        : "border-ink-300 text-ink-700 hover:bg-ink-50 bg-white",
+                    )}
+                  >
+                    {value ? "Yes" : "No"}
+                  </button>
+                ))}
+              </div>
+            </Field>
+          </div>
+
+          {needsRevision && (
+            <Field label="Mistake or question" hint="Optional">
+              <textarea
+                value={mistake}
+                onChange={(event) => setMistake(event.target.value)}
+                rows={2}
+                placeholder="Keep getting the sign convention wrong on work done."
+                aria-label="Mistake or question"
+                className={textInput}
+              />
+            </Field>
+          )}
+
+          {view.task && (
+            <label className="border-ink-200 flex cursor-pointer items-center gap-2.5 rounded-sm border bg-white px-3 py-2.5">
+              <input
+                type="checkbox"
+                checked={completeTask}
+                onChange={(event) => setCompleteTask(event.target.checked)}
+                className="size-3.5 accent-[var(--color-accent-600)]"
+              />
+              <span className="text-ink-700 text-[13px]">
+                Mark task complete — <span className="text-ink-950">{view.task.title}</span>
+              </span>
+            </label>
+          )}
+
+          {save.error && (
+            <p className="text-danger-700 text-xs" role="alert">
+              {save.error}
+            </p>
+          )}
+
+          <div className="flex items-center justify-between pt-1">
+            <p className="text-2xs text-ink-400">
+              Saving records this as permanent study evidence.
+            </p>
+            <div className="flex gap-2">
+              <Button size="sm" variant="ghost" disabled={save.pending} onClick={onDone}>
+                Discard notes
+              </Button>
+              <Button
+                size="sm"
+                variant="primary"
+                loading={save.pending}
+                onClick={() => void handleSave()}
+              >
+                Save session
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const textInput =
+  "w-full resize-y rounded-sm border border-ink-300 bg-white px-2.5 py-1.5 text-[13px] leading-6 text-ink-900 outline-none placeholder:text-ink-400 focus:border-accent-400";
+
+function Field({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <div className="mb-1.5 flex items-baseline justify-between gap-3">
+        <span className="text-2xs text-ink-600 font-medium tracking-[0.08em] uppercase">
+          {label}
+        </span>
+        {hint && <span className="text-2xs text-ink-400">{hint}</span>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function Scale({ value, onChange }: { value: number | null; onChange: (next: number) => void }) {
+  return (
+    <div role="group" aria-label="Rating out of 5" className="flex gap-1.5">
+      {[1, 2, 3, 4, 5].map((score) => (
+        <button
+          key={score}
+          type="button"
+          aria-label={`Rate ${score} of 5`}
+          aria-pressed={value === score}
+          onClick={() => onChange(score)}
+          className={cn(
+            "tnum h-8 flex-1 rounded-sm border text-xs transition-colors",
+            value === score
+              ? "border-accent-600 bg-accent-50 text-accent-800 font-medium"
+              : "border-ink-300 text-ink-700 hover:bg-ink-50 bg-white",
+          )}
+        >
+          {score}
+        </button>
+      ))}
+    </div>
+  );
+}

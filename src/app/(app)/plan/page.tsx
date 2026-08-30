@@ -1,29 +1,38 @@
 import type { Metadata } from "next";
 
-import { DeferredView } from "@/components/common/deferred-view";
-import { PageHeader } from "@/components/shell/page-header";
+import { PlannerView } from "@/components/planner/planner-view";
+import { dayKey, parseDayKey } from "@/lib/dates";
+import { readDayBlocks, readWeekPlannedMinutes } from "@/lib/services/sessions";
+import { readTasksForDay } from "@/lib/services/tasks";
 import { planNav } from "@/lib/navigation";
 
 export const metadata: Metadata = {
   title: planNav.label,
 };
 
-export default function PlanPage() {
+/**
+ * The planner route. Date lives in the URL (?date=yyyy-mm-dd) so a planned
+ * day is shareable and the back button works the way students expect.
+ */
+export default async function PlanPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ date?: string }>;
+}) {
+  const params = await searchParams;
+  const day = (params.date ? parseDayKey(params.date) : null) ?? new Date();
+
+  const blocks = readDayBlocks(day);
+  const weekMinutes = readWeekPlannedMinutes(day);
+  const tasks = readTasksForDay(day);
+
   return (
-    <div className="mx-auto w-full max-w-[960px] px-8 py-10">
-      <PageHeader item={planNav} />
-      <DeferredView
-        phase="Phase 2"
-        purpose="Plan turns a syllabus into scheduled work: semesters, weeks, and concrete tasks tied to topics, so study time is allocated deliberately instead of reactively."
-        scope={[
-          "Semester dates and enrolled subjects",
-          "Task breakdown linked to subjects and topics",
-          "Deadline and workload view across the week",
-          "Rescheduling when reality diverges from the plan",
-          "Goal definition with target dates",
-        ]}
-        questions={["What should I study?", "Am I on track for my goal?"]}
-      />
-    </div>
+    <PlannerView
+      day={day}
+      blocks={blocks}
+      weekMinutes={weekMinutes}
+      tasks={tasks}
+      todayKey={dayKey(new Date())}
+    />
   );
 }

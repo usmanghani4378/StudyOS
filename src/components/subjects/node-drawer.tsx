@@ -6,8 +6,10 @@ import { deleteNodeAction, moveNodeAction, updateNodeAction } from "@/app/(app)/
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DrawerContent, DrawerRoot } from "@/components/ui/drawer";
+import { useStudyLauncher } from "@/components/study/study-launcher";
 import { StatusOptions } from "@/components/subjects/status-control";
 import type { CurriculumKind, TopicStatus } from "@/lib/db/schema";
+import { formatDurationMs } from "@/lib/dates";
 import { useAction } from "@/lib/use-action";
 
 export interface DrawerNode {
@@ -39,6 +41,7 @@ export function NodeDrawer({
   currentParentId,
   descendantTopics,
   moveTargets,
+  topicStudy,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -50,7 +53,10 @@ export function NodeDrawer({
   currentParentId: string | null;
   descendantTopics: number;
   moveTargets: MoveTargets;
+  /** Measured study evidence for this node, when any exists. */
+  topicStudy: { ms: number; count: number } | null;
 }) {
+  const launcher = useStudyLauncher();
   const [ref, setRef] = useState("");
   const [notes, setNotes] = useState("");
   const [confirming, setConfirming] = useState(false);
@@ -211,15 +217,37 @@ export function NodeDrawer({
             <h3 className="text-2xs text-ink-500 mb-2 font-medium tracking-[0.08em] uppercase">
               Recorded work
             </h3>
-            <div className="border-ink-200 bg-ink-50 rounded-sm border px-3 py-3">
-              <p className="text-ink-700 text-[13px] leading-6">
-                No study sessions, reviews, or practice recorded yet.
-              </p>
-              <p className="text-2xs text-ink-500 mt-0.5 leading-5">
-                Evidence for this {node.kind} accumulates here as the study, review, and practice
-                systems are used.
-              </p>
-            </div>
+            {topicStudy && topicStudy.count > 0 ? (
+              <div className="border-ink-200 rounded-sm border bg-white px-3 py-3">
+                <p className="tnum text-ink-800 text-[13px]">
+                  <span className="text-ink-950 font-medium">
+                    {formatDurationMs(topicStudy.ms)}
+                  </span>{" "}
+                  across {topicStudy.count} {topicStudy.count === 1 ? "session" : "sessions"}
+                </p>
+                <p className="text-ink-500 text-2xs mt-0.5 leading-5">
+                  Reviews and practice accumulate here as those systems are used.
+                </p>
+              </div>
+            ) : (
+              <div className="border-ink-200 bg-ink-50 rounded-sm border px-3 py-3">
+                <p className="text-ink-700 text-[13px] leading-6">
+                  No study sessions recorded for this {node.kind} yet.
+                </p>
+                <p className="text-ink-500 text-2xs mt-0.5 leading-5">
+                  Finishing a session on it adds the first evidence here.
+                </p>
+              </div>
+            )}
+            {node.kind !== "unit" && (
+              <Button
+                size="sm"
+                className="mt-3 w-full"
+                onClick={() => launcher.open({ subjectId, topicId: node.id })}
+              >
+                Start studying this {node.kind}
+              </Button>
+            )}
           </section>
 
           {(update.error || move.error) && (

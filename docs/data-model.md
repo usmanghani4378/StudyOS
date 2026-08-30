@@ -32,9 +32,22 @@ Soft lifecycle (`dropped`) instead of deletion — the plan's history is
 evidence.
 
 ### `study_sessions`
-Recorded study time. `started_at` required; `ended_at` null while running.
-Optional `planned_minutes` enables planned-vs-actual comparisons later.
-Time truth lives here, not in tasks.
+One row per planned block AND per recorded session — the same record at
+different lifecycle stages (`status`: planned → active ⇄ paused →
+completed | cancelled). Starting a block stamps `started_at` on its own
+row, so planned-vs-actual is always one record.
+
+Duration truth is timestamps: elapsed = (paused ? last_paused_at :
+ended_at ?? now) − started_at − paused_ms. `paused_ms` accumulates on
+resume; nothing is accumulated client-side. Completion reflection
+(`notes`, `understanding` 1–5, `confidence` 1–5, `difficulty`,
+`needs_revision`, `mistake`) is captured once at finish and makes the
+session permanent evidence. `objective` is Focus Mode's headline.
+`scheduled_at` + `planned_minutes` define a planner block's slot.
+
+### `app_settings`
+Key-value preferences (e.g. `dailyTargetMinutes`). No user table —
+StudyOS is single-student, local-first.
 
 ### `review_state`
 Spaced repetition, **one row per topic** (unique on `topic_id`). Simplified
@@ -81,7 +94,11 @@ when the questions it answers are built.
   state; tasks/sessions/attempts keep their row with a null subject
   (`set null`) because recorded work is history and survives re-labeling.
 - **No soft-delete except where a lifecycle exists** (`status` columns on
-  subjects, tasks, goals are lifecycles, not tombstones).
+  subjects, tasks, goals, sessions are lifecycles, not tombstones).
+- **One session at a time** is enforced in the service layer — parallel
+  sessions would corrupt the meaning of "studying now".
+- **Cancelled sessions keep their row but count nowhere** — totals read
+  `status = 'completed'` only.
 
 ## Derived (computed, never stored)
 

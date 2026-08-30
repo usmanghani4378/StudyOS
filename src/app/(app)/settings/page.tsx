@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 
 import { PageHeader } from "@/components/shell/page-header";
 import { Panel, PanelHeader } from "@/components/ui/panel";
+import { StudyPreferences } from "@/components/settings/study-preferences";
 import { app } from "@/lib/app-config";
 import { readDatabaseStatusSafe } from "@/lib/db/health";
+import { getDailyTargetMinutes } from "@/lib/services/settings";
 import { settingsNav } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
@@ -47,6 +49,11 @@ export default function SettingsPage() {
       <PageHeader item={settingsNav} />
 
       <div className="space-y-6">
+        <Panel>
+          <PanelHeader title="Study" />
+          <StudyPreferences targetMinutes={getDailyTargetMinutes()} />
+        </Panel>
+
         <Panel>
           <PanelHeader title="Application" />
           <dl>

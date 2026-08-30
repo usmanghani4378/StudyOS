@@ -67,6 +67,15 @@ export type TaskPriority = "low" | "normal" | "high";
 
 export type GoalStatus = "active" | "achieved" | "retired";
 
+/**
+ * One lifecycle for one row: a planned block becomes the recorded
+ * session. See docs/flows/study-sessions.md and ADR-013.
+ */
+export type SessionStatus = "planned" | "active" | "paused" | "completed" | "cancelled";
+
+/** Completion-flow difficulty report. */
+export type SessionDifficulty = "easy" | "medium" | "hard";
+
 export type ReviewStage = "new" | "learning" | "review" | "lapsed";
 
 /* ---- Tables -------------------------------------------------------------- */
@@ -158,8 +167,14 @@ export const tasks = sqliteTable(
 );
 
 /**
- * A recorded study session: the "Study" in the loop. Ended sessions carry
- * the truth about time spent; open-ended sessions have endedAt null.
+ * A study session — and a planned study block: the same record at
+ * different lifecycle stages (ADR-013). A planned block carries
+ * scheduledAt + plannedMinutes; starting it stamps startedAt and the row
+ * becomes the recorded session, so planned-vs-actual is one row.
+ *
+ * Duration truth is timestamps: elapsed is computed as
+ * (paused ? lastPausedAt : endedAt ?? now) - startedAt - pausedMs.
+ * Nothing is accumulated client-side.
  */
 export const studySessions = sqliteTable(
   "study_sessions",
@@ -174,14 +189,32 @@ export const studySessions = sqliteTable(
     taskId: text("task_id").references(() => tasks.id, {
       onDelete: "set null",
     }),
-    startedAt: integer("started_at", { mode: "timestamp_ms" }).notNull(),
-    endedAt: integer("ended_at", { mode: "timestamp_ms" }),
-    /** Planned length in minutes, if the session was planned. */
+    status: text("status").$type<SessionStatus>().notNull().default("active"),
+    /** One-line intent, shown as the headline in Focus Mode. */
+    objective: text("objective"),
     plannedMinutes: integer("planned_minutes"),
-    note: text("note"),
+    /** When a planned block is scheduled to begin; null for ad-hoc. */
+    scheduledAt: integer("scheduled_at", { mode: "timestamp_ms" }),
+    startedAt: integer("started_at", { mode: "timestamp_ms" }),
+    endedAt: integer("ended_at", { mode: "timestamp_ms" }),
+    /** Accumulated paused time in ms (timestamps stay the truth). */
+    pausedMs: integer("paused_ms").notNull().default(0),
+    /** Set while paused; folded into pausedMs on resume. */
+    lastPausedAt: integer("last_paused_at", { mode: "timestamp_ms" }),
+    /* ---- Completion reflection (set when finishing) ---- */
+    /** What was accomplished. */
+    notes: text("notes"),
+    understanding: integer("understanding"),
+    confidence: integer("confidence"),
+    difficulty: text("difficulty").$type<SessionDifficulty>(),
+    needsRevision: integer("needs_revision", { mode: "boolean" }),
+    /** A mistake or question worth revisiting. */
+    mistake: text("mistake"),
     createdAt: created(),
   },
   (table) => [
+    index("study_sessions_status_idx").on(table.status),
+    index("study_sessions_scheduled_idx").on(table.scheduledAt),
     index("study_sessions_started_idx").on(table.startedAt),
     index("study_sessions_subject_idx").on(table.subjectId),
   ],
@@ -262,6 +295,15 @@ export const goals = sqliteTable(
   },
   (table) => [index("goals_status_idx").on(table.status)],
 );
+
+/**
+ * Application preferences as a key-value store. Local-first settings
+ * (e.g. the daily study target) without a user table.
+ */
+export const appSettings = sqliteTable("app_settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+});
 
 /* ---- Relations (for Drizzle's relational query API) ---------------------- */
 

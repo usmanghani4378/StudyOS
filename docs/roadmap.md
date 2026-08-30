@@ -34,17 +34,22 @@ Deferred within Phase 1 (deliberate): manual reordering of the subject
 index itself (`position` column is ready; interaction unbuilt), and
 per-node keyboard shortcuts beyond dnd (⌘K palette is Phase 7).
 
-## Phase 2 — Plan
+## Phase 2+3 — Study engine: planning + sessions (complete)
 
-Semesters (dates + enrolled subjects); task breakdown linked to topics;
-deadline view; goals. Answers "What should I study?" and stores the
-baseline "on track" is measured against.
-
-## Phase 3 — Study & Today
-
-Session recording (start/pause/stop, timer); the Today queue assembling
-plan + due reviews + practice priorities; day target. `/today` becomes
-the real home surface.
+Built as one step because the planner without sessions (or the reverse)
+cannot demonstrate the connected loop. Shipped: the single session engine
+(one table, one lifecycle, timestamps as truth — ADR-013/014); Focus Mode
+outside the app shell (Space to pause, completion flow in place); the
+global start dialog with contextual prefill from Today, tasks, topics,
+subjects, and planner blocks; the day-focused planner with week strip,
+drag/keyboard block reshuffling, and due-tasks column; the real Today
+(date + target progress, active session panel with live clock, planned
+timeline, tasks with quick capture and Start/Complete, compact week
+summary, honest attention items); daily-target preference; subjects
+integration (per-topic recorded work, start buttons). Verified by a
+33-check engine harness and a 24-check end-to-end flow (docs report).
+Deferred: semester-level planning and goals beyond the table that exists;
+cross-day drag; recurring blocks.
 
 ## Phase 4 — Practice
 

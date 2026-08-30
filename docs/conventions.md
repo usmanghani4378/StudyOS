@@ -106,7 +106,13 @@ Rules:
 
 - Schema changes start in `src/lib/db/schema.ts`, then
   `npm run db:generate`, then commit the generated SQL. Never hand-edit
-  generated migration files — write a new one instead.
+  generated migration files — write a new one instead. (Exception, used
+  once: ADR-015, when the generator emitted SQL that cannot run.)
+- **Every migration must be applied to a fresh throwaway database before
+  commit** — generation alone is not proof that it runs (ADR-015).
+- Server actions shared across routes live in `src/lib/actions/`
+  (e.g. `study.ts`); route-local actions stay in `actions.ts` beside the
+  route.
 - Enums are TypeScript unions over `text` columns. Rationale and the
   integrity tradeoff live in `docs/data-model.md`.
 - IDs: UUID strings (`crypto.randomUUID()`). Timestamps: epoch ms.

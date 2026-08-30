@@ -2,15 +2,17 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Archive } from "lucide-react";
+import { Archive, Play } from "lucide-react";
 
 import { setSubjectArchivedAction } from "@/app/(app)/subjects/actions";
+import { useStudyLauncher } from "@/components/study/study-launcher";
 import { CurriculumOutline } from "@/components/subjects/curriculum-outline";
 import { NodeDrawer, type DrawerNode, type MoveTargets } from "@/components/subjects/node-drawer";
 import { SubjectDrawer } from "@/components/subjects/subject-drawer";
 import { Button } from "@/components/ui/button";
 import type { Subject, SubjectAccent } from "@/lib/db/schema";
 import type { OutlineUnit } from "@/lib/services/curriculum";
+import { formatDurationMs } from "@/lib/dates";
 import { useAction } from "@/lib/use-action";
 
 /**
@@ -18,10 +20,16 @@ import { useAction } from "@/lib/use-action";
  * syllabus outline plus honest, student-declared coverage. Header states
  * the whole; the outline states the parts.
  */
+export interface TopicStudyEntry {
+  ms: number;
+  count: number;
+}
+
 export function SubjectWorkspace({
   subject,
   units,
   totals,
+  study,
 }: {
   subject: Subject;
   units: OutlineUnit[];
@@ -33,8 +41,15 @@ export function SubjectWorkspace({
     covered: number;
     inProgress: number;
   };
+  study: {
+    totalMs: number;
+    sessionsCount: number;
+    byTopic: [string, { title: string; ms: number; count: number }][];
+  };
 }) {
   const router = useRouter();
+  const launcher = useStudyLauncher();
+  const topicStudy = new Map(study.byTopic.map(([id, entry]) => [id, entry]));
   const [openNodeId, setOpenNodeId] = useState<string | null>(null);
   const [subjectDrawerOpen, setSubjectDrawerOpen] = useState(false);
   const archive = useAction(setSubjectArchivedAction);
@@ -89,6 +104,9 @@ export function SubjectWorkspace({
               {totals.units} {plural(totals.units, "unit")} · {totals.topics}{" "}
               {plural(totals.topics, "topic")} · {totals.subtopics}{" "}
               {plural(totals.subtopics, "subtopic")}
+              {study.sessionsCount > 0 && (
+                <span className="text-ink-500"> · {formatDurationMs(study.totalMs)} studied</span>
+              )}
             </p>
 
             {totals.total > 0 && (
@@ -107,9 +125,18 @@ export function SubjectWorkspace({
             )}
           </div>
 
-          <Button size="sm" onClick={() => setSubjectDrawerOpen(true)}>
-            Edit subject
-          </Button>
+          <div className="flex shrink-0 items-center gap-2">
+            <Button
+              size="sm"
+              variant="primary"
+              onClick={() => launcher.open({ subjectId: subject.id })}
+            >
+              <Play size={13} aria-hidden /> Start studying
+            </Button>
+            <Button size="sm" onClick={() => setSubjectDrawerOpen(true)}>
+              Edit subject
+            </Button>
+          </div>
         </div>
 
         {subject.notes && (
@@ -148,6 +175,7 @@ export function SubjectWorkspace({
         currentParentId={drawer?.parentId ?? null}
         descendantTopics={drawer?.descendantTopics ?? 0}
         moveTargets={moveTargets}
+        topicStudy={topicStudy.get(openNodeId ?? "") ?? null}
       />
 
       <SubjectDrawer

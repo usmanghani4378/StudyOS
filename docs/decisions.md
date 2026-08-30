@@ -183,3 +183,56 @@ but the response status stays 200, because the dynamic layout shell has
 already streamed. Forcing a 404 would require restructuring around a
 status code that nothing in a local, no-SEO application consumes. The
 content is correct and honest; accepted and documented here.
+
+## ADR-013 — One table for planned blocks and sessions
+
+**Context.** The planner needs planned study blocks; the study engine
+needs recorded sessions; planned-vs-actual must be derivable. Two tables
+(planned + actual) would need linking, duplication rules, and orphan
+handling.
+
+**Decision.** `study_sessions.status` carries the whole lifecycle:
+`planned → active ⇄ paused → completed | cancelled`. A planned block IS a
+future session; starting it stamps `started_at` on the same row.
+
+**Consequences.** Planned-vs-actual is one row by construction; there is
+exactly one session engine and one start path; cancelling keeps evidence
+without counting it. A block cannot be re-planned after starting —
+reschedule-before-start or start-then-finish.
+
+## ADR-014 — Timestamps are the timer; the server owns them
+
+**Context.** `setInterval` counters corrupt under throttling, sleep, and
+refresh — unacceptable for a product whose core record is study time.
+Also, dates must be the student's local day.
+
+**Decision.** Elapsed is always computed:
+`(paused ? last_paused_at : ended_at ?? now) − started_at − paused_ms`.
+Client clocks (Focus, Today, sidebar) are views re-rendered per second
+from that formula (`src/lib/study/time.ts`, importable by client and
+server). Lifecycle transitions are server actions writing timestamps.
+Day boundaries use the server's local clock — correct for a local-first
+app where server == the student's machine; a hosted deployment would need
+an explicit timezone decision first.
+
+**Consequences.** Refresh, navigation, background throttling, and sleep
+cannot corrupt duration; the visible clocks can never disagree. Sub-second
+precision is display-only. A session left running overnight keeps
+counting — honest, and visible; the student cancels or finishes it.
+
+## ADR-015 — Migration 0002 is hand-corrected
+
+**Context.** drizzle-kit 0.31 generated a table rebuild whose
+`INSERT … SELECT` referenced columns that do not exist in the pre-migration
+table — it fails on every fresh database. (Its snapshot was correct; only
+the SQL was wrong. The rebuild was genuinely required: `started_at` had to
+relax NOT NULL for planned blocks.)
+
+**Decision.** 0002's SQL is hand-written: the rebuild selects only
+old-table columns; new columns take defaults; a backfill maps ended rows
+to `status='completed'`. Verified by applying the full chain to both a
+fresh database and the existing dev database.
+
+**Consequences.** Convention updated: generated migrations must be
+*applied to a fresh throwaway database* before commit — generation alone
+is not proof. Hand-edits remain a last resort, documented in the commit.
