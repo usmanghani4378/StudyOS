@@ -143,6 +143,23 @@ Declared in `globals.css` and `ui/panel.tsx`:
 `Panel` / `PanelHeader` remain as deprecated aliases over `Module` until
 every screen has migrated; do not use them in new code.
 
+## Settings and state surfaces (R6)
+
+- **Settings are definition tables**: section rule + `section-label`,
+  then rows of `label → value (+ quiet control)`. Values carry the
+  weight (`font-medium`); mono (`.num`) for versions, paths, counts.
+  No card per setting; a Save action appears only where a value is
+  being changed, as a small secondary control.
+- **Empty states** are editorial sentences with the next action —
+  `section-label` context line, one sentence of truth, one quiet
+  action. Never dashed boxes or placeholder art.
+- **Error states** say what broke, that data is safe (when true), and
+  offer exactly one useful action. Danger color marks the indicator
+  and destructive controls only — never a red panel.
+- **Deferred areas** state purpose, scope, and the questions they will
+  answer, then point at the roadmap — honest about being unbuilt,
+  without faking content.
+
 ## Buttons (`ui/button.tsx`)
 
 | Variant     | Treatment                                | Use                                    |
@@ -157,6 +174,19 @@ every screen has migrated; do not use them in new code.
 Hierarchy rules: one ink-filled primary per region (sidebar quick-start
 counts as the shell's). No two identical filled buttons side by side.
 All buttons: 2px radius, color-only hover.
+
+## Content-width roles
+
+Widths are deliberate, not uniform:
+
+| Surface   | Measure      | Why                                            |
+| --------- | ------------ | ---------------------------------------------- |
+| Today     | `880px`      | Ledger column: one reading line of sections    |
+| Planner   | `1060px`     | Spatial sheet + due rail need horizontal room  |
+| Subjects  | `880px` + 300px index pane | Document workspace beside its index |
+| Focus     | `560px`      | Isolated room; one instrument, nothing beside  |
+| Settings  | `720px`      | Definition measure: label, value, control      |
+| Deferred  | `720px`      | Same readable measure as Settings              |
 
 ## Composition varies by screen
 

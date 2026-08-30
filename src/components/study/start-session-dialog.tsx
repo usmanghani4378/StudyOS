@@ -272,7 +272,7 @@ function SelectField({
   return (
     <div>
       <div className="mb-1.5 flex items-baseline justify-between gap-3">
-        <span className="text-2xs text-ink-600 font-medium tracking-[0.08em] uppercase">
+        <span className="section-label">
           {label}
           {required && <span className="text-danger-600"> *</span>}
         </span>

@@ -54,7 +54,7 @@ export function PopoverItem({
       disabled={disabled}
       onClick={onSelect}
       className={
-        "flex w-full items-center gap-2 rounded-sm px-2.5 py-1.5 text-left text-[13px] transition-colors " +
+        "flex w-full items-center gap-2 rounded-xs px-2.5 py-1.5 text-left text-[13px] transition-colors " +
         (destructive
           ? "text-danger-700 hover:bg-danger-50"
           : "text-ink-700 hover:bg-ink-100 hover:text-ink-950") +

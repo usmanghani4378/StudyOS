@@ -8,9 +8,7 @@ import { sectionOf, type NavItem } from "@/lib/navigation";
 export function PageHeader({ item }: { item: NavItem }) {
   return (
     <header className="mb-8">
-      <p className="text-2xs text-ink-500 mb-1.5 font-medium tracking-[0.08em] uppercase">
-        {sectionOf(item)}
-      </p>
+      <p className="section-label mb-1.5">{sectionOf(item)}</p>
       <h1 className="text-ink-950 text-xl font-semibold tracking-tight">{item.label}</h1>
       <p className="text-ink-600 mt-1.5 max-w-[68ch] text-sm leading-6">{item.description}</p>
     </header>

@@ -15,9 +15,7 @@ export default function WorkspaceError({
 }) {
   return (
     <div className="mx-auto w-full max-w-[720px] px-10 py-16">
-      <p className="text-2xs text-ink-500 font-medium tracking-[0.08em] uppercase">
-        Something broke
-      </p>
+      <p className="section-label">Something broke</p>
       <h1 className="text-ink-950 mt-1.5 text-xl font-semibold tracking-tight">
         The workspace could not load
       </h1>
@@ -25,7 +23,7 @@ export default function WorkspaceError({
         The outline data failed to render. Your data is safe — this is a display failure, not a
         loss.
       </p>
-      {error.digest && <p className="tnum text-2xs text-ink-400 mt-3 font-mono">{error.digest}</p>}
+      {error.digest && <p className="num text-ink-400 mt-3 text-xs">{error.digest}</p>}
       <div className="mt-6">
         <Button size="sm" variant="primary" onClick={reset}>
           Try again

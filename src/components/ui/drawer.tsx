@@ -38,7 +38,7 @@ export function DrawerContent({
           </div>
           <RadixDialog.Close
             aria-label="Close"
-            className="text-ink-500 hover:bg-ink-100 hover:text-ink-800 mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-sm"
+            className="text-ink-500 hover:bg-ink-100 hover:text-ink-800 mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-xs"
           >
             <X size={14} aria-hidden />
           </RadixDialog.Close>

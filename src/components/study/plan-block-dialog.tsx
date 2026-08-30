@@ -273,11 +273,9 @@ function Field({
 }) {
   return (
     <div>
-      <span className="text-2xs text-ink-600 mb-1.5 block font-medium tracking-[0.08em] uppercase">
+      <span className="section-label mb-1.5 block">
         {label}
-        {hint && (
-          <span className="text-ink-400 ml-2 font-normal tracking-normal normal-case">{hint}</span>
-        )}
+        {hint && <span className="text-ink-400 ml-2 font-normal">{hint}</span>}
       </span>
       {children}
     </div>

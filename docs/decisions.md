@@ -333,3 +333,35 @@ and the study launcher.
 its open state so pane and rail share one form). Drawers keep their R1
 styling with sentence-case section labels. Subject accent color remains
 reserved to the index marker and outline spine.
+
+## ADR-019 — Settings, overlay, and state-surface language
+
+**Context.** After R1–R5 the main screens shared the Academic Ledger,
+but Settings still stacked boxed panels, `DeferredView` sat in a
+deprecated `Panel`, page headers and several dialogs still used 11px
+uppercase kickers, and error/404 surfaces predated the vocabulary.
+
+**Decision.** R6 normalizes the system surfaces:
+
+- Settings is a definition sheet: section rules + sentence-case labels,
+  `label → value` rows with a shared 10rem label column (stacked on
+  mobile), mono for versions/paths/counts, and in-place editing through
+  the same quiet popover Today uses for the daily target. Measure: 720px.
+- `Panel`/`PanelHeader` aliases are deleted; the surface vocabulary is
+  `Section`/`Module`/`DataTable` only.
+- `PageHeader`'s section marker, `DeferredView`'s labels, dialog field
+  labels, and error/not-found/404 kickers are all sentence-case
+  `section-label`s. Uppercase survives only for subject codes and a
+  handful of genuinely micro-metadata spots.
+- Overlay interiors: popover items and overlay close buttons use the
+  2px control radius; dialog footers stay cancel-ghost / primary-ink /
+  danger; the only filled-blue control remains Focus's Finish.
+- Error surfaces state the failure, assert data safety when true, show
+  the digest as quiet mono, and offer one action.
+- Content-width roles are documented (Today 880, Planner 1060, Subjects
+  880+300, Focus 560, Settings/Deferred 720).
+
+**Consequences.** No behavior, schema, service, or action changes; all
+submission semantics are preserved (the daily target still saves through
+`setDailyTargetAction`). Dashed borders that remain (planner half-hour
+whispers, cancelled blocks, swap targets) are semantic, not decorative.

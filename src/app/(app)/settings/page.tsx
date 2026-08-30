@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 
 import { PageHeader } from "@/components/shell/page-header";
-import { Panel, PanelHeader } from "@/components/ui/panel";
-import { StudyPreferences } from "@/components/settings/study-preferences";
+import { TargetSetting } from "@/components/settings/target-setting";
 import { app } from "@/lib/app-config";
 import { readDatabaseStatusSafe } from "@/lib/db/health";
 import { getDailyTargetMinutes } from "@/lib/services/settings";
@@ -13,31 +13,52 @@ export const metadata: Metadata = {
   title: settingsNav.label,
 };
 
+/**
+ * Settings as definition tables: label, value, and — where a value can be
+ * changed — one quiet control, on shared rule-separated rows. No card per
+ * section; the page reads like the reference sheet it is.
+ */
+
+function SettingsSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="section-rule pt-5">
+      <h2 className="section-label mb-1">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
 function Row({
   label,
-  value,
+  children,
   mono = false,
-  danger = false,
 }: {
   label: string;
-  value: string;
-  /** Monospace for paths, versions, and identifiers. */
+  /** Value, or value + its quiet control. */
+  children: ReactNode;
+  /** Mono for paths, versions, identifiers. */
   mono?: boolean;
-  danger?: boolean;
 }) {
   return (
-    <div className="border-ink-100 flex items-baseline justify-between gap-6 border-b px-5 py-3 last:border-b-0">
-      <dt className="text-ink-600 shrink-0 text-[13px]">{label}</dt>
+    <div className="border-rule grid grid-cols-1 gap-1 border-b py-2.5 last:border-b-0 sm:grid-cols-[10rem_minmax(0,1fr)] sm:items-baseline sm:gap-6">
+      <dt className="text-ink-600 text-[13px]">{label}</dt>
       <dd
         className={cn(
-          "text-ink-900 min-w-0 truncate text-right text-[13px] font-medium",
-          mono && "tnum font-mono text-xs font-normal",
-          danger && "text-danger-700",
+          "flex min-w-0 items-baseline justify-end gap-3 sm:justify-start",
+          mono && "num text-ink-800 text-xs",
         )}
       >
-        {value}
+        {children}
       </dd>
     </div>
+  );
+}
+
+function Value({ children, mono = false }: { children: ReactNode; mono?: boolean }) {
+  return (
+    <span className={cn("text-ink-950 truncate text-[13px] font-medium", mono && "num text-xs")}>
+      {children}
+    </span>
   );
 }
 
@@ -45,80 +66,118 @@ export default function SettingsPage() {
   const database = readDatabaseStatusSafe();
 
   return (
-    <div className="mx-auto w-full max-w-[960px] px-8 py-10">
+    <div className="mx-auto w-full max-w-[720px] px-5 py-10 sm:px-8">
       <PageHeader item={settingsNav} />
 
-      <div className="space-y-6">
-        <Panel>
-          <PanelHeader title="Study" />
-          <StudyPreferences targetMinutes={getDailyTargetMinutes()} />
-        </Panel>
-
-        <Panel>
-          <PanelHeader title="Application" />
+      <div className="mt-2 space-y-8">
+        <SettingsSection title="Study">
           <dl>
-            <Row label="Name" value={app.name} />
-            <Row label="Version" value={`v${app.version}`} mono />
-            <Row label="Stage" value={app.stage} />
-            <Row label="Environment" value={process.env.NODE_ENV ?? "unknown"} mono />
-            <Row label="Loop" value={app.philosophy.join(" → ")} />
+            <Row label="Daily target">
+              <TargetSetting targetMinutes={getDailyTargetMinutes()} />
+            </Row>
           </dl>
-        </Panel>
+          <p className="text-ink-500 mt-2.5 text-xs leading-5">
+            Today measures studied time against this target.
+          </p>
+        </SettingsSection>
 
-        <Panel>
-          <PanelHeader title="Database">
-            <span
-              className={cn(
-                "tnum text-2xs font-mono",
-                database.ok ? "text-success-700" : "text-danger-700",
-              )}
-            >
-              {database.ok ? "OK" : "ERROR"}
-            </span>
-          </PanelHeader>
-          {database.ok ? (
-            <>
-              <dl>
-                <Row label="Engine" value={`${database.engine} · better-sqlite3`} />
-                <Row label="Journal mode" value={database.journalMode} mono />
-                <Row label="Migrations applied" value={String(database.migrationCount)} mono />
-                <Row label="Location" value={database.filePath} mono />
+        <SettingsSection title="Application">
+          <dl>
+            <Row label="Name">
+              <Value>{app.name}</Value>
+            </Row>
+            <Row label="Version" mono>
+              <Value mono>v{app.version}</Value>
+            </Row>
+            <Row label="Stage">
+              <Value>{app.stage}</Value>
+            </Row>
+            <Row label="Environment" mono>
+              <Value mono>{process.env.NODE_ENV ?? "unknown"}</Value>
+            </Row>
+            <Row label="Loop">
+              <Value>{app.philosophy.join(" → ")}</Value>
+            </Row>
+          </dl>
+        </SettingsSection>
+
+        <SettingsSection title="Database">
+          <dl>
+            {database.ok ? (
+              <>
+                <Row label="Status">
+                  <span className="flex items-center gap-2">
+                    <span aria-hidden className="bg-success-600 status-dot" />
+                    <span className="text-success-700 text-[13px] font-medium">Connected</span>
+                  </span>
+                </Row>
+                <Row label="Engine">
+                  <Value>{`${database.engine} · better-sqlite3`}</Value>
+                </Row>
+                <Row label="Journal mode" mono>
+                  <Value mono>{database.journalMode}</Value>
+                </Row>
+                <Row label="Migrations applied" mono>
+                  <Value mono>{database.migrationCount}</Value>
+                </Row>
+                <Row label="Location" mono>
+                  <Value mono>{database.filePath}</Value>
+                </Row>
+              </>
+            ) : (
+              <>
+                <Row label="Status">
+                  <span className="flex items-center gap-2">
+                    <span aria-hidden className="bg-danger-600 status-dot" />
+                    <span className="text-danger-700 text-[13px] font-medium">Unavailable</span>
+                  </span>
+                </Row>
+                <Row label="Error" mono>
+                  <Value mono>{database.error ?? "Unknown error"}</Value>
+                </Row>
+              </>
+            )}
+          </dl>
+
+          {database.ok && (
+            <div className="border-rule mt-3 border-t pt-3">
+              <p className="section-label mb-2">Rows by table</p>
+              <dl className="grid grid-cols-2 gap-x-8 gap-y-1.5 sm:grid-cols-3">
+                {Object.entries(database.tables).map(([table, count]) => (
+                  <div key={table} className="flex items-baseline justify-between gap-3">
+                    <dt className="num text-ink-500 truncate text-xs">{table}</dt>
+                    <dd className="num text-ink-900 text-[13px] font-medium">{count}</dd>
+                  </div>
+                ))}
               </dl>
-              <div className="border-rule border-t px-5 py-4">
-                <p className="text-2xs text-ink-500 mb-3 font-medium tracking-[0.08em] uppercase">
-                  Rows by table
-                </p>
-                <dl className="grid grid-cols-2 gap-x-8 gap-y-1.5 sm:grid-cols-3">
-                  {Object.entries(database.tables).map(([table, count]) => (
-                    <div key={table} className="flex items-baseline justify-between gap-3">
-                      <dt className="text-ink-600 truncate font-mono text-xs">{table}</dt>
-                      <dd className="tnum text-ink-900 text-[13px] font-medium">{count}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            </>
-          ) : (
-            <dl>
-              <Row label="Status" value="Unavailable" danger />
-              <Row label="Error" value={database.error ?? "Unknown error"} mono />
-            </dl>
+            </div>
           )}
-        </Panel>
+        </SettingsSection>
 
-        <Panel>
-          <PanelHeader title="Documentation" />
+        <SettingsSection title="Documentation">
           <dl>
-            <Row label="Architecture" value="docs/architecture.md" mono />
-            <Row label="Design system" value="docs/design-system.md" mono />
-            <Row label="Conventions" value="docs/conventions.md" mono />
-            <Row label="Data model" value="docs/data-model.md" mono />
-            <Row label="Decisions" value="docs/decisions.md" mono />
-            <Row label="Roadmap" value="docs/roadmap.md" mono />
+            <Row label="Architecture" mono>
+              <Value mono>docs/architecture.md</Value>
+            </Row>
+            <Row label="Design system" mono>
+              <Value mono>docs/design-system.md</Value>
+            </Row>
+            <Row label="Conventions" mono>
+              <Value mono>docs/conventions.md</Value>
+            </Row>
+            <Row label="Data model" mono>
+              <Value mono>docs/data-model.md</Value>
+            </Row>
+            <Row label="Decisions" mono>
+              <Value mono>docs/decisions.md</Value>
+            </Row>
+            <Row label="Roadmap" mono>
+              <Value mono>docs/roadmap.md</Value>
+            </Row>
           </dl>
-        </Panel>
+        </SettingsSection>
 
-        <p className="text-ink-500 max-w-[68ch] text-[13px] leading-6">
+        <p className="section-rule text-ink-500 pt-5 text-[13px] leading-6">
           StudyOS keeps all data in a single local SQLite file. Nothing is sent anywhere; removing
           the file removes everything.
         </p>
