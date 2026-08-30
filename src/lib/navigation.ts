@@ -9,11 +9,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import type { Route } from "next";
-
 export interface NavItem {
-  /** typedRoutes validates every href against the generated route table. */
-  href: Route;
+  href: string;
   label: string;
   icon: LucideIcon;
   /** One-sentence statement of what this area is for. Used in page headers. */

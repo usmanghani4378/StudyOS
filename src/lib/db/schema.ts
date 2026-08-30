@@ -47,6 +47,20 @@ export type SubjectStatus = "active" | "archived";
 /** Fixed palette keys, not free hex values — see docs/design-system.md. */
 export type SubjectAccent = "slate" | "blue" | "green" | "plum" | "rust";
 
+/**
+ * The three levels of the curriculum hierarchy. Units contain topics;
+ * topics contain subtopics. Enforced in the service layer, which makes
+ * depth queries and rollups trivial compared to unconstrained nesting.
+ */
+export type CurriculumKind = "unit" | "topic" | "subtopic";
+
+/**
+ * Declared progress, set by the student. Measured progress (sessions,
+ * reviews, practice) arrives in later phases and lives alongside this,
+ * never over it.
+ */
+export type TopicStatus = "not_started" | "in_progress" | "covered";
+
 export type TaskKind = "study" | "practice" | "review" | "admin";
 export type TaskStatus = "planned" | "active" | "done" | "dropped";
 export type TaskPriority = "low" | "normal" | "high";
@@ -72,6 +86,8 @@ export const subjects = sqliteTable(
     status: text("status").$type<SubjectStatus>().notNull().default("active"),
     /** Free-text syllabus note (exam board, paper code, weightings). */
     notes: text("notes"),
+    /** Manual ordering in the subjects index; lower comes first. */
+    position: integer("position").notNull().default(0),
     createdAt: created(),
     updatedAt: updated(),
   },
@@ -79,8 +95,8 @@ export const subjects = sqliteTable(
 );
 
 /**
- * A topic (or subtopic, via parentId) within a subject. The unit of
- * mastery: practice, review, and measurement all resolve to topics.
+ * A unit, topic, or subtopic within a subject (`kind`). Topics are the
+ * unit of mastery: practice, review, and measurement resolve to them.
  */
 export const topics = sqliteTable(
   "topics",
@@ -89,11 +105,16 @@ export const topics = sqliteTable(
     subjectId: text("subject_id")
       .notNull()
       .references(() => subjects.id, { onDelete: "cascade" }),
-    /** Self reference for subtopics; null for top-level topics. */
+    /** Parent node; null for units. */
     parentId: text("parent_id"),
+    kind: text("kind").$type<CurriculumKind>().notNull().default("topic"),
     title: text("title").notNull(),
     /** Syllabus reference, e.g. "§3.2 Eigenvalues". */
     syllabusRef: text("syllabus_ref"),
+    /** Declared progress; units derive theirs from descendants. */
+    status: text("status").$type<TopicStatus>().notNull().default("not_started"),
+    /** Student notes for this node (mistakes, landmarks, references). */
+    notes: text("notes"),
     /** Manual ordering within the parent; lower comes first. */
     position: integer("position").notNull().default(0),
     createdAt: created(),

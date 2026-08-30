@@ -17,17 +17,22 @@ left behind in shipped surfaces.
 - [x] System surfaces: `/settings` (real DB status), `/api/health`.
 - [x] Conventions + decision log + this roadmap.
 
-## Phase 1 — Subjects & curriculum tree
+## Phase 1 — Subjects & curriculum workspace (complete)
 
-Create/edit/archive subjects; topics and subtopics with syllabus refs;
-fixed-palette accents; reordering. Establishes the **service layer
-pattern** (`src/lib/services/`), Zod validation, and server actions —
-the template every later feature copies.
+Shipped: split-view subjects index (no card grid); the subject workspace
+as a unit → topic → subtopic outline with inline rename, inline creation
+(Enter keeps the form open for rapid syllabus entry), drag and keyboard
+reordering, moving across groups, declared status with live rollups at
+row/unit/subject/index levels, per-node detail drawer with honest
+"recorded work" empty state, subject settings (code/accent/notes/archive/
+delete with consequence confirms), syllabus notes, loading skeleton, and
+error boundary. Established the service-layer pattern (see
+conventions.md); flow documented first in docs/flows/subjects.md.
+Schema additions: `topics.kind/status/notes`, `subjects.position`.
 
-- `subjects` service + actions + forms (inline editing, not modals-first)
-- Topic tree with collapse, keyboard operable
-- Empty state: how to seed a first subject
-- Documentation: service-layer example in conventions.md
+Deferred within Phase 1 (deliberate): manual reordering of the subject
+index itself (`position` column is ready; interaction unbuilt), and
+per-node keyboard shortcuts beyond dnd (⌘K palette is Phase 7).
 
 ## Phase 2 — Plan
 

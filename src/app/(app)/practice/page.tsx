@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function PracticePage() {
   return (
-    <>
+    <div className="mx-auto w-full max-w-[960px] px-8 py-10">
       <PageHeader item={practiceNav} />
       <DeferredView
         phase="Phase 4"
@@ -23,6 +23,6 @@ export default function PracticePage() {
         ]}
         questions={["What am I weak at?"]}
       />
-    </>
+    </div>
   );
 }

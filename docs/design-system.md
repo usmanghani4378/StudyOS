@@ -73,6 +73,27 @@ threshold that justifies it.
 - Kickers: 11px, uppercase, `tracking-[0.08em]`, `ink-500`.
 - All aligned numerals use the `.tnum` utility — no exceptions in tables.
 
+### Subject accents (fixed five)
+
+`subject-slate #626C78` · `subject-blue #46689E` · `subject-green #55795C`
+· `subject-plum #7C5F8A` · `subject-rust #A2663F`
+
+Muted, academic, never combined. A subject's accent appears in exactly
+three places: the index marker square, the active-row marker, and the
+workspace coverage bar fill. Rows, text, and panels stay neutral.
+
+### Declared progress (status colors)
+
+Topic status reuses semantic tokens because it *is* state: not started =
+`ink-300` dot, in progress = `warning-600`, covered = `success-600`.
+Always a dot + label, never color alone.
+
+### Motion
+
+150ms ease-out, appear/disappear only (drawers, dialogs, popovers, drag
+transform), plus a global `prefers-reduced-motion` kill switch in
+`globals.css`. Hover never animates; nothing entrances.
+
 ### Radius and shadow
 
 - Radius: `sm 4` controls inside panels · `md 6` **panels and controls
@@ -85,6 +106,13 @@ threshold that justifies it.
 - Sidebar: fixed 248px. Content: `max-w-[960px]`, `px-8 py-10`.
 - Panel padding: `p-6` standard, `px-5 py-3` rows.
 - Vertical rhythm between page blocks: `space-y-6`.
+
+## Composition varies by screen
+
+Consistency lives in tokens, typography, and control behavior — not in
+identical layouts. Today is an action list; Subjects is a split view with
+a living outline; Focus will be full-screen minimal. The shell imposes
+nothing; each screen earns its own composition.
 
 ## Iconography
 

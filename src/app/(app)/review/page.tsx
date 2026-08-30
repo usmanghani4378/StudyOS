@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function ReviewPage() {
   return (
-    <>
+    <div className="mx-auto w-full max-w-[960px] px-8 py-10">
       <PageHeader item={reviewNav} />
       <DeferredView
         phase="Phase 5"
@@ -23,6 +23,6 @@ export default function ReviewPage() {
         ]}
         questions={["What needs revision?"]}
       />
-    </>
+    </div>
   );
 }

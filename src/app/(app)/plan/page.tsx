@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function PlanPage() {
   return (
-    <>
+    <div className="mx-auto w-full max-w-[960px] px-8 py-10">
       <PageHeader item={planNav} />
       <DeferredView
         phase="Phase 2"
@@ -24,6 +24,6 @@ export default function PlanPage() {
         ]}
         questions={["What should I study?", "Am I on track for my goal?"]}
       />
-    </>
+    </div>
   );
 }

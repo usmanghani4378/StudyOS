@@ -12,9 +12,10 @@ subjects ─┬─ topics ─┬─ review_state        (Review)
 ## Tables
 
 ### `subjects`
-The curriculum root. `code` (unique, e.g. `MATH-201`), `title`, `accent`
-(fixed palette key: `slate | blue | green | plum | rust` — never a free hex
-value), `status` (`active | archived`), `notes`.
+The curriculum root. `code` (unique, normalized to uppercase, e.g.
+`MATH-201`), `title`, `accent` (fixed palette key: `slate | blue | green |
+plum | rust` — never a free hex value), `status` (`active | archived`),
+`notes`, and `position` for index ordering.
 
 ### `topics`
 Units of mastery, nested one level via `parent_id` (null = top-level).
@@ -67,8 +68,15 @@ when the questions it answers are built.
   to migrations later without schema churn if the tradeoff changes.
 - **`topics.parent_id` has an index but no FK.** SQLite cannot express a
   self-referencing FK at table-creation time through Drizzle's generator.
-  Integrity (parent belongs to the same subject, no cycles) is enforced in
-  the service layer. Revisit if Drizzle gains self-reference support.
+  Integrity (parent belongs to the same subject, correct level, no cycles)
+  is enforced in the service layer — `src/lib/services/curriculum.ts` is
+  the single place those rules live. Revisit if Drizzle gains
+  self-reference support.
+- **Declared vs measured progress.** `topics.status` is what the student
+  marks; sessions/reviews/practice (later phases) are what the system
+  measures. Both are kept, never merged silently.
+- **Transactions are synchronous.** better-sqlite3 transaction callbacks
+  must not be async; drizzle mutations inside them use `.run()`.
 - **Deletion policy:** deleting a subject cascades its topics and review
   state; tasks/sessions/attempts keep their row with a null subject
   (`set null`) because recorded work is history and survives re-labeling.

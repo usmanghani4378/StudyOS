@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function InsightsPage() {
   return (
-    <>
+    <div className="mx-auto w-full max-w-[960px] px-8 py-10">
       <PageHeader item={insightsNav} />
       <DeferredView
         phase="Phase 6"
@@ -23,6 +23,6 @@ export default function InsightsPage() {
         ]}
         questions={["What am I weak at?", "Am I on track for my goal?"]}
       />
-    </>
+    </div>
   );
 }

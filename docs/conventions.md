@@ -80,6 +80,28 @@ server is running, use `npm run build:check`, which isolates its output in
 - Read functions: `read*` (pure queries). Write functions: `create*`,
   `update*`, `delete*`. Domain operations: verb-first (`scheduleReview`).
 
+## The service-layer pattern (established in Phase 1)
+
+Every feature follows the same spine. Subjects is the reference
+implementation:
+
+```
+src/lib/validation/subjects.ts   Zod schemas + normalizers (pure)
+src/lib/services/subjects.ts     business rules, transactions, reads
+src/lib/services/curriculum.ts   tree rules live in ONE place
+src/lib/services/result.ts       ServiceResult<T> = ok | {error, field}
+src/app/(app)/subjects/actions.ts  "use server": validate -> service -> revalidatePath
+src/components/subjects/*        client UI; mutations via useAction()
+src/lib/use-action.ts            pending + error + router.refresh()
+```
+
+Rules:
+
+- Actions validate with Zod, then delegate. No queries in actions.
+- Services return `ServiceResult`, never throw for expected failures.
+- Client components update optimistically, then let refresh confirm.
+- better-sqlite3 transactions are synchronous (`.run()` inside, no async).
+
 ## Database
 
 - Schema changes start in `src/lib/db/schema.ts`, then

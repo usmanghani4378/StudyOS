@@ -3,7 +3,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // better-sqlite3 is a native module; keep it out of the bundler.
   serverExternalPackages: ["better-sqlite3"],
-  typedRoutes: true,
+  // typedRoutes disabled: Next 15.5's generated types cannot express
+  // dynamic segments (`/subjects/${id}` fails inference through SafeSlug),
+  // which Phase 1 needs. Revisit on the next major upgrade — see ADR-011.
+  typedRoutes: false,
   // Allow the sandbox preview proxy host in dev. Wildcard subdomains are
   // supported; the sandbox id is dynamic.
   allowedDevOrigins: ["*.e2b.app"],

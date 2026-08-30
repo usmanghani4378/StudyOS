@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function TodayPage() {
   return (
-    <>
+    <div className="mx-auto w-full max-w-[960px] px-8 py-10">
       <PageHeader item={todayNav} />
       <DeferredView
         phase="Phase 3"
@@ -24,6 +24,6 @@ export default function TodayPage() {
         ]}
         questions={["What should I do right now?", "What have I actually completed?"]}
       />
-    </>
+    </div>
   );
 }

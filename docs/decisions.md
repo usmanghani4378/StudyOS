@@ -131,3 +131,55 @@ each route states its own intent.
 
 **Consequences.** Adding an area touches one file plus a route folder, and
 descriptions stay consistent between the sidebar, headers, and docs.
+
+## ADR-010 — Radix primitives for dialogs, drawers, and popovers
+
+**Context.** Phase 1 needs confirm dialogs, a detail drawer, and row
+menus. Focus trapping, aria wiring, Esc/outside-click, and focus restore
+are easy to get subtly wrong when hand-rolled; the product direction
+explicitly allows accessible-dialog libraries where they create real
+value.
+
+**Decision.** `@radix-ui/react-dialog` and `@radix-ui/react-popover`,
+unstyled, composed under our own `ui/` primitives (`Dialog`, `Drawer`,
+`Popover`) that apply tokens only. No Radix styling system, no themes.
+
+**Consequences.** Accessibility-critical behavior comes battle-tested;
+every pixel remains ours. Future menus/comboboxes may adopt the same
+pattern via their own ADR entry.
+
+## ADR-011 — dnd-kit for reordering; typedRoutes disabled
+
+**Decision (a).** `@dnd-kit/core` + `sortable` for outline reordering —
+it ships the keyboard sensor (Space + arrows), pointer-distance
+activation so clicks still work, and transform-based dragging.
+Reordering is restricted to sibling groups; cross-group moves go through
+the drawer's Location control, which states its consequence.
+
+**Decision (b).** `typedRoutes` is disabled. Next 15.5's generated types
+cannot accept dynamic hrefs (`/subjects/${id}` fails inference through
+`SafeSlug`), which Phase 1 requires. Static hrefs lose compile-time
+checking; routes are covered by the runtime smoke tests instead.
+Revisit on the next major Next upgrade.
+
+**Consequences.** Reordering is accessible and cheap; one known tradeoff
+accepted below.
+
+## ADR-012 — Zod at every write boundary
+
+**Decision.** All server actions validate input with Zod schemas from
+`src/lib/validation/` before calling services; normalizers (e.g. subject
+code casing) live beside the schemas and are ALSO applied in the service
+so the layer is safe regardless of caller.
+
+**Consequences.** One shape of input validation, reusable messages, and
+services that never see malformed data. Services still re-check domain
+rules (uniqueness, hierarchy) because those are queries, not types.
+
+## Known tradeoff — notFound() under dynamic layouts returns HTTP 200
+
+`notFound()` in `/subjects/[id]` renders the correct not-found screen
+but the response status stays 200, because the dynamic layout shell has
+already streamed. Forcing a 404 would require restructuring around a
+status code that nothing in a local, no-SEO application consumes. The
+content is correct and honest; accepted and documented here.

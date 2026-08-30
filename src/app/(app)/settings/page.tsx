@@ -43,7 +43,7 @@ export default function SettingsPage() {
   const database = readDatabaseStatusSafe();
 
   return (
-    <>
+    <div className="mx-auto w-full max-w-[960px] px-8 py-10">
       <PageHeader item={settingsNav} />
 
       <div className="space-y-6">
@@ -116,6 +116,6 @@ export default function SettingsPage() {
           the file removes everything.
         </p>
       </div>
-    </>
+    </div>
   );
 }
