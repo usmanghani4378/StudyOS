@@ -131,7 +131,7 @@ export function SubjectDrawer({
               value={title}
               onChange={(event) => setTitle(event.target.value)}
               aria-label="Subject title"
-              className="border-rule-strong text-ink-950 focus:border-accent-400 bg-paper-raised h-8 w-full rounded-sm border px-2 text-[13px] outline-none"
+              className="border-rule-strong text-ink-950 focus:border-accent-400 bg-paper-raised h-8 w-full rounded-xs border px-2 text-[13px] outline-none"
             />
           </Field>
 
@@ -162,7 +162,7 @@ export function SubjectDrawer({
               onChange={(event) => setNotes(event.target.value)}
               aria-label="Syllabus notes"
               rows={5}
-              className="border-rule-strong text-ink-900 focus:border-accent-400 bg-paper-raised w-full resize-y rounded-sm border px-2 py-1.5 text-[13px] leading-6 outline-none"
+              className="border-rule-strong text-ink-900 focus:border-accent-400 bg-paper-raised w-full resize-y rounded-xs border px-2 py-1.5 text-[13px] leading-6 outline-none"
             />
           </Field>
 

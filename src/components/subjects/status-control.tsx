@@ -67,7 +67,7 @@ export function StatusOptions({
             onClick={() => onSelect(status)}
             aria-pressed={active}
             className={cn(
-              "flex w-full items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-left text-[13px] transition-colors",
+              "flex w-full items-center gap-2.5 rounded-xs px-2.5 py-1.5 text-left text-[13px] transition-colors",
               active
                 ? "bg-ink-100 text-ink-950 font-medium"
                 : "text-ink-700 hover:bg-ink-100 hover:text-ink-950",

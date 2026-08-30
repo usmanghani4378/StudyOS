@@ -12,6 +12,7 @@ import { Popover, PopoverContent, PopoverItem, PopoverTrigger } from "@/componen
 import type { BlockView } from "@/lib/services/sessions";
 import { formatDurationMs, formatMinutes, formatClock } from "@/lib/dates";
 import { useAction } from "@/lib/use-action";
+import { useMinuteClock } from "@/components/study/use-minute-clock";
 import { accentText } from "@/components/study/accents";
 import { cn } from "@/lib/utils";
 
@@ -21,6 +22,10 @@ import { cn } from "@/lib/utils";
  * planner keeps its own row renderer (R4 will unify the two).
  */
 export function Timetable({ blocks, now }: { blocks: BlockView[]; now: Date }) {
+  // Server time seeds the marker; the minute tick keeps it honest on an
+  // open tab without re-rendering anything else on the page.
+  const liveNow = useMinuteClock(now);
+
   if (blocks.length === 0) {
     return (
       <p className="text-ink-500 mt-1 text-sm leading-6">
@@ -46,11 +51,11 @@ export function Timetable({ blocks, now }: { blocks: BlockView[]; now: Date }) {
   const firstStart = first ? first.scheduledAt.getTime() : 0;
   const lastEnd = last ? last.scheduledAt.getTime() + (last.plannedMinutes ?? 0) * 60_000 : 0;
   const nearSchedule =
-    now.getTime() >= firstStart - 30 * 60_000 && now.getTime() <= lastEnd + 15 * 60_000;
+    liveNow.getTime() >= firstStart - 30 * 60_000 && liveNow.getTime() <= lastEnd + 15 * 60_000;
   const showNow = nearSchedule && !running;
   let nowIndex = -1;
   if (showNow) {
-    nowIndex = blocks.findIndex((block) => block.scheduledAt.getTime() > now.getTime());
+    nowIndex = blocks.findIndex((block) => block.scheduledAt.getTime() > liveNow.getTime());
     if (nowIndex === -1) nowIndex = blocks.length;
   }
 
@@ -58,11 +63,11 @@ export function Timetable({ blocks, now }: { blocks: BlockView[]; now: Date }) {
     <div>
       {blocks.map((block, index) => (
         <div key={block.id}>
-          {showNow && index === nowIndex && <NowMarker now={now} />}
+          {showNow && index === nowIndex && <NowMarker now={liveNow} />}
           <TimetableRow block={block} />
         </div>
       ))}
-      {showNow && nowIndex === blocks.length && <NowMarker now={now} />}
+      {showNow && nowIndex === blocks.length && <NowMarker now={liveNow} />}
     </div>
   );
 }
@@ -142,7 +147,7 @@ function TimetableRow({ block }: { block: BlockView }) {
               <Button
                 size="xs"
                 variant="ghost"
-                className="opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+                className="hover-reveal"
                 onClick={() => void handleStart()}
                 loading={start.pending}
               >
@@ -216,10 +221,7 @@ function BlockMenu({
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
-        <IconButton
-          label="Block actions"
-          className="size-6 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
-        >
+        <IconButton label="Block actions" className="hover-reveal size-6">
           <MoreHorizontal size={13} aria-hidden />
         </IconButton>
       </PopoverTrigger>

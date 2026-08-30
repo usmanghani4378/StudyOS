@@ -75,7 +75,7 @@ export function SessionCompletion({
             />
           </Field>
 
-          <div className="grid grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <Field label="Understanding">
               <Scale value={understanding} onChange={setUnderstanding} />
             </Field>
@@ -84,7 +84,7 @@ export function SessionCompletion({
             </Field>
           </div>
 
-          <div className="grid grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <Field label="Difficulty">
               <div role="group" aria-label="Difficulty" className="flex gap-1.5">
                 {(["easy", "medium", "hard"] as const).map((level) => (

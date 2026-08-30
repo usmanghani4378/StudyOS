@@ -47,7 +47,7 @@ export default function SubjectsPage() {
             ))}
           </ol>
           <p className="section-rule text-ink-600 mt-6 pt-4 text-sm leading-7">
-            Use <span className="text-ink-900 font-medium">Add subject</span> in the index to begin.
+            Use <span className="text-ink-900 font-medium">Add subject</span> to begin.
           </p>
         </div>
       )}

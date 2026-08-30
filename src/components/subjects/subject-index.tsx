@@ -115,6 +115,11 @@ export function SubjectIndex({ subjects }: { subjects: IndexSubject[] }) {
               >
                 <span className="num text-ink-500 text-[11px] tracking-wide">{subject.code}</span>
                 <span className={cn(selected && "text-ink-950 font-medium")}>{subject.title}</span>
+                {subject.total > 0 && (
+                  <span className="num text-ink-400 text-[11px]">
+                    {subject.covered}/{subject.total}
+                  </span>
+                )}
               </Link>
             );
           })}
@@ -173,9 +178,10 @@ function IndexItem({
       />
       <span
         className={cn(
-          "num w-14 shrink-0 text-[11px] tracking-wide",
+          "num w-16 shrink-0 truncate text-[11px] tracking-wide",
           quiet ? "text-ink-400" : "text-ink-500",
         )}
+        title={subject.code}
       >
         {subject.code}
       </span>

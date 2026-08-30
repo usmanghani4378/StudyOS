@@ -177,6 +177,9 @@ each screen earns its own composition.
 
 - One focus treatment globally: 2px `accent-600` outline, 2px offset.
 - Hover states change color; nothing scales, lifts, or animates on hover.
+- Row-scoped controls (Start buttons, drag handles, row menus) use the
+  `.hover-reveal` class: hidden until row hover/focus on pointer devices,
+  always visible on touch (`hover: none`).
 - Keyboard-first: every control reachable and operable by keyboard.
 
 ## Language

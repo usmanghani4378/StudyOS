@@ -28,6 +28,7 @@ import { Popover, PopoverContent, PopoverItem, PopoverTrigger } from "@/componen
 import type { BlockView } from "@/lib/services/sessions";
 import { formatClock, formatDurationMs, formatMinutes } from "@/lib/dates";
 import { useAction } from "@/lib/use-action";
+import { useMinuteClock } from "@/components/study/use-minute-clock";
 import { accentText } from "@/components/study/accents";
 import { cn } from "@/lib/utils";
 
@@ -285,12 +286,7 @@ function NowLine({
   axisEnd: number;
   initial: Date;
 }) {
-  const [now, setNow] = useState(initial);
-
-  useEffect(() => {
-    const interval = setInterval(() => setNow(new Date()), 60_000);
-    return () => clearInterval(interval);
-  }, []);
+  const now = useMinuteClock(initial);
 
   const minute = now.getHours() * 60 + now.getMinutes();
   if (minute < axisStart || minute > axisEnd) return null;
@@ -444,7 +440,7 @@ function SheetBlock({
       </div>
 
       {status === "planned" && (
-        <div className="absolute top-1 right-1 flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+        <div className="hover-reveal absolute top-1 right-1 flex items-center gap-0.5">
           <Button
             size="xs"
             variant="ghost"

@@ -61,7 +61,7 @@ export function UnitBlock({
       <div className="group flex min-h-11 items-center gap-1.5 py-1">
         <IconButton
           label={`Reorder ${unit.title}`}
-          className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+          className="hover-reveal"
           {...attributes}
           {...listeners}
         >
@@ -104,7 +104,7 @@ export function UnitBlock({
             : "No topics yet"}
         </span>
 
-        <div className="flex shrink-0 items-center opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+        <div className="hover-reveal flex shrink-0 items-center">
           <IconButton label="Add topic" onClick={() => api.onAddChild(unit.id, "topic")}>
             <Plus size={13} aria-hidden />
           </IconButton>
@@ -162,7 +162,7 @@ function TopicRow({ topic, api }: { topic: OutlineTopic; api: OutlineApi }) {
       <div className="group flex h-9 items-center gap-1.5">
         <IconButton
           label={`Reorder ${topic.title}`}
-          className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+          className="hover-reveal"
           {...attributes}
           {...listeners}
         >
@@ -212,7 +212,7 @@ function TopicRow({ topic, api }: { topic: OutlineTopic; api: OutlineApi }) {
           onSelect={(status) => api.onStatusChange(topic.id, status)}
         />
 
-        <div className="flex shrink-0 items-center opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+        <div className="hover-reveal flex shrink-0 items-center">
           <IconButton label="Add subtopic" onClick={() => api.onAddChild(topic.id, "subtopic")}>
             <Plus size={13} aria-hidden />
           </IconButton>
@@ -267,7 +267,7 @@ function SubtopicRow({
     >
       <IconButton
         label={`Reorder ${leaf.title}`}
-        className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+        className="hover-reveal"
         {...attributes}
         {...listeners}
       >
@@ -298,7 +298,7 @@ function SubtopicRow({
 
       <StatusChip status={leaf.status} onSelect={(status) => api.onStatusChange(leaf.id, status)} />
 
-      <div className="flex shrink-0 items-center opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+      <div className="hover-reveal flex shrink-0 items-center">
         <RowMenu
           items={[
             { label: "Open details", onSelect: () => api.onOpen(leaf.id) },
