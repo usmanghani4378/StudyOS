@@ -127,18 +127,14 @@ export function NodeDrawer({
         <div className="space-y-6">
           {node.kind !== "unit" && (
             <section>
-              <h3 className="text-2xs text-ink-500 mb-2 font-medium tracking-[0.08em] uppercase">
-                Status
-              </h3>
+              <h3 className="section-label mb-2">Status</h3>
               <StatusOptions value={node.status} onSelect={(status) => void handleStatus(status)} />
             </section>
           )}
 
           <section>
             <div className="mb-1.5 flex items-baseline justify-between gap-3">
-              <h3 className="text-2xs text-ink-500 font-medium tracking-[0.08em] uppercase">
-                Syllabus reference
-              </h3>
+              <h3 className="section-label">Syllabus reference</h3>
               <span className="text-2xs text-ink-400">Saves on Enter</span>
             </div>
             <input
@@ -159,9 +155,7 @@ export function NodeDrawer({
 
           {node.kind !== "unit" && (
             <section>
-              <h3 className="text-2xs text-ink-500 mb-1.5 font-medium tracking-[0.08em] uppercase">
-                Location
-              </h3>
+              <h3 className="section-label mb-1.5">Location</h3>
               {node.kind === "topic" ? (
                 <select
                   value={currentParentId ?? undefined}
@@ -197,9 +191,7 @@ export function NodeDrawer({
 
           <section>
             <div className="mb-1.5 flex items-baseline justify-between gap-3">
-              <h3 className="text-2xs text-ink-500 font-medium tracking-[0.08em] uppercase">
-                Notes
-              </h3>
+              <h3 className="section-label">Notes</h3>
               <span className="text-2xs text-ink-400">Saves when you click away</span>
             </div>
             <textarea
@@ -214,9 +206,7 @@ export function NodeDrawer({
           </section>
 
           <section>
-            <h3 className="text-2xs text-ink-500 mb-2 font-medium tracking-[0.08em] uppercase">
-              Recorded work
-            </h3>
+            <h3 className="section-label mb-2">Recorded work</h3>
             {topicStudy && topicStudy.count > 0 ? (
               <div className="border-rule bg-paper-raised rounded-sm border px-3 py-3">
                 <p className="tnum text-ink-800 text-[13px]">

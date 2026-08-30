@@ -83,6 +83,17 @@ control.
 Never use semantic color decoratively. Never color a number red without a
 threshold that justifies it.
 
+### Subject accents (fixed five)
+
+`subject-slate #626C78` · `subject-blue #46689E` · `subject-green #55795C`
+· `subject-plum #7C5F8A` · `subject-rust #A2663F`
+
+Muted, academic, never combined. A subject's accent appears in exactly
+three places: the index marker (the square, the selected bar, the rail
+underline), the outline block spine, and the planner sheet's block spine.
+Rows, text, and panels stay neutral — coverage and progress measurement
+is always ink, never a subject accent.
+
 ### Typography
 
 - Sans: **Inter Variable** (UI). Mono: **JetBrains Mono Variable** for

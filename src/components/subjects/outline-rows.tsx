@@ -58,7 +58,7 @@ export function UnitBlock({
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={cn("border-rule border-t first:border-t-0", isDragging && "opacity-60")}
     >
-      <div className="group flex h-11 items-center gap-1.5">
+      <div className="group flex min-h-11 items-center gap-1.5 py-1">
         <IconButton
           label={`Reorder ${unit.title}`}
           className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
@@ -73,7 +73,7 @@ export function UnitBlock({
           onClick={() => api.onToggleCollapse(unit.id)}
           aria-expanded={!collapsed}
           aria-label={collapsed ? `Expand ${unit.title}` : `Collapse ${unit.title}`}
-          className="text-ink-400 hover:bg-ink-100 hover:text-ink-700 inline-flex size-5 items-center justify-center rounded-sm"
+          className="text-ink-400 hover:bg-ink-100 hover:text-ink-700 inline-flex size-5 items-center justify-center rounded-xs"
         >
           <ChevronRight
             size={12}
@@ -82,15 +82,15 @@ export function UnitBlock({
           />
         </button>
 
-        <span className="text-2xs text-ink-500 w-14 shrink-0 font-mono tracking-wide uppercase">
-          Unit {ordinal}
+        <span className="num text-ink-400 w-7 shrink-0 text-right text-sm">
+          {String(ordinal).padStart(2, "0")}
         </span>
 
         <InlineText
           value={unit.title}
           onCommit={(title) => api.onRename(unit.id, title)}
           label={`Rename ${unit.title}`}
-          className="text-ink-950 text-sm font-medium"
+          className="text-ink-950 text-[15px] font-medium"
         />
         {unit.syllabusRef && (
           <span className="text-2xs text-ink-400 ml-2 hidden shrink-0 font-mono md:inline">
@@ -124,7 +124,7 @@ export function UnitBlock({
       </div>
 
       {!collapsed && (
-        <div className="pr-1 pb-2 pl-10">
+        <div className="pb-2 pl-10">
           {unit.topics.map((topic) => (
             <TopicRow key={topic.id} topic={topic} api={api} />
           ))}
@@ -175,7 +175,7 @@ function TopicRow({ topic, api }: { topic: OutlineTopic; api: OutlineApi }) {
             onClick={() => api.onToggleCollapse(topic.id)}
             aria-expanded={!collapsed}
             aria-label={collapsed ? `Expand ${topic.title}` : `Collapse ${topic.title}`}
-            className="text-ink-400 hover:bg-ink-100 hover:text-ink-700 inline-flex size-5 items-center justify-center rounded-sm"
+            className="text-ink-400 hover:bg-ink-100 hover:text-ink-700 inline-flex size-5 items-center justify-center rounded-xs"
           >
             <ChevronRight
               size={12}
@@ -235,7 +235,7 @@ function TopicRow({ topic, api }: { topic: OutlineTopic; api: OutlineApi }) {
       </div>
 
       {!collapsed && hasChildren && (
-        <div className="pr-1 pb-1 pl-10">
+        <div className="pb-1 pl-10">
           {topic.subtopics.map((leaf) => (
             <SubtopicRow key={leaf.id} leaf={leaf} api={api} />
           ))}

@@ -22,10 +22,8 @@ export default function SubjectsLayout({ children }: Readonly<{ children: React.
   }));
 
   return (
-    <div className="flex h-full">
-      <div className="border-rule bg-paper-raised w-[300px] shrink-0 border-r">
-        <SubjectIndex subjects={subjects} />
-      </div>
+    <div className="flex h-full flex-col lg:flex-row">
+      <SubjectIndex subjects={subjects} />
       <div className="min-w-0 flex-1 overflow-y-auto">{children}</div>
     </div>
   );

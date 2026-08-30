@@ -10,7 +10,7 @@ import { CurriculumOutline } from "@/components/subjects/curriculum-outline";
 import { NodeDrawer, type DrawerNode, type MoveTargets } from "@/components/subjects/node-drawer";
 import { SubjectDrawer } from "@/components/subjects/subject-drawer";
 import { Button } from "@/components/ui/button";
-import type { Subject, SubjectAccent } from "@/lib/db/schema";
+import type { Subject } from "@/lib/db/schema";
 import type { OutlineUnit } from "@/lib/services/curriculum";
 import { formatDurationMs } from "@/lib/dates";
 import { useAction } from "@/lib/use-action";
@@ -83,46 +83,30 @@ export function SubjectWorkspace({
   const coverage = totals.total > 0 ? Math.round((totals.covered / totals.total) * 100) : 0;
 
   return (
-    <div className="mx-auto w-full max-w-[1060px] px-10 pb-16">
-      <header className="pt-8 pb-6">
-        <p className="text-2xs text-ink-500 font-medium tracking-[0.08em] uppercase">Subjects</p>
-        <div className="mt-1.5 flex items-start justify-between gap-6">
+    <div className="mx-auto w-full max-w-[880px] px-5 pb-16 sm:px-10">
+      <header className="pt-8">
+        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-              <h1 className="text-ink-950 text-xl font-semibold tracking-tight">{subject.title}</h1>
-              <span className="text-ink-500 font-mono text-xs tracking-wide uppercase">
-                {subject.code}
-              </span>
-              {subject.status === "archived" && (
-                <span className="bg-ink-100 text-2xs text-ink-600 rounded-sm px-1.5 py-0.5">
-                  Archived
-                </span>
-              )}
-            </div>
-
-            <p className="tnum text-ink-600 mt-1.5 text-[13px]">
+            <p className="num text-ink-500 text-xs tracking-wide">
+              {subject.code}
+              {subject.status === "archived" && <span className="text-ink-400"> · archived</span>}
+            </p>
+            <h1 className="text-ink-950 mt-1 text-xl font-semibold tracking-tight">
+              {subject.title}
+            </h1>
+            <p className="num text-ink-600 mt-1.5 text-[13px]">
               {totals.units} {plural(totals.units, "unit")} · {totals.topics}{" "}
-              {plural(totals.topics, "topic")} · {totals.subtopics}{" "}
-              {plural(totals.subtopics, "subtopic")}
+              {plural(totals.topics, "topic")}
+              {totals.subtopics > 0 && (
+                <>
+                  {" "}
+                  · {totals.subtopics} {plural(totals.subtopics, "subtopic")}
+                </>
+              )}
               {study.sessionsCount > 0 && (
                 <span className="text-ink-500"> · {formatDurationMs(study.totalMs)} studied</span>
               )}
             </p>
-
-            {totals.total > 0 && (
-              <div className="mt-3.5 flex items-center gap-3">
-                <span aria-hidden className="bg-ink-200 h-[3px] w-44 overflow-hidden rounded-sm">
-                  <span
-                    className={`block h-full ${accentFill(subject.accent)}`}
-                    style={{ width: `${coverage}%` }}
-                  />
-                </span>
-                <span className="tnum text-ink-600 text-xs">
-                  {totals.covered}/{totals.total} covered
-                  {totals.inProgress > 0 ? ` · ${totals.inProgress} in progress` : ""}
-                </span>
-              </div>
-            )}
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
@@ -144,23 +128,56 @@ export function SubjectWorkspace({
             {subject.notes}
           </p>
         )}
-      </header>
 
-      {subject.status === "archived" && (
-        <div className="border-rule bg-ink-50 mb-5 flex items-center justify-between gap-4 rounded-md border px-4 py-2.5">
-          <p className="text-ink-700 flex items-center gap-2 text-[13px]">
-            <Archive size={14} aria-hidden className="text-ink-500" />
-            This subject is archived — it stays out of planning and review.
-          </p>
-          <Button
-            size="xs"
-            loading={archive.pending}
-            onClick={() => void archive.run(subject.id, false)}
-          >
-            Restore
-          </Button>
-        </div>
-      )}
+        {totals.total > 0 && (
+          <div className="mt-5">
+            <div className="flex items-baseline justify-between gap-4">
+              <span className="section-label">Coverage</span>
+              <p className="num text-xs">
+                <span className="text-ink-950 font-medium">
+                  {totals.covered}/{totals.total} covered
+                </span>
+                {totals.inProgress > 0 && (
+                  <span className="text-ink-500"> · {totals.inProgress} in progress</span>
+                )}
+                <span className="text-ink-500"> · {coverage}%</span>
+              </p>
+            </div>
+            <span
+              role="progressbar"
+              aria-label="Topic coverage"
+              aria-valuemin={0}
+              aria-valuemax={totals.total}
+              aria-valuenow={totals.covered}
+              className="bg-rule mt-2 block h-[2px] w-full"
+            >
+              <span
+                aria-hidden
+                className="bg-ink-900 block h-full"
+                style={{ width: `${coverage}%` }}
+              />
+            </span>
+          </div>
+        )}
+
+        {subject.status === "archived" && (
+          <div className="section-rule mt-6 flex items-center justify-between gap-4 pt-3">
+            <p className="text-ink-600 flex items-center gap-2 text-[13px]">
+              <Archive size={14} aria-hidden className="text-ink-500" />
+              Archived — this subject stays out of planning and review.
+            </p>
+            <Button
+              size="xs"
+              loading={archive.pending}
+              onClick={() => void archive.run(subject.id, false)}
+            >
+              Restore
+            </Button>
+          </div>
+        )}
+
+        <div className="section-rule mt-6" />
+      </header>
 
       <CurriculumOutline subjectId={subject.id} units={units} onOpenNode={setOpenNodeId} />
 
@@ -257,19 +274,4 @@ function locate(units: OutlineUnit[], id: string): Located | null {
 
 function plural(count: number, word: string): string {
   return count === 1 ? word : `${word}s`;
-}
-
-function accentFill(accent: SubjectAccent): string {
-  switch (accent) {
-    case "slate":
-      return "bg-subject-slate";
-    case "blue":
-      return "bg-subject-blue";
-    case "green":
-      return "bg-subject-green";
-    case "plum":
-      return "bg-subject-plum";
-    case "rust":
-      return "bg-subject-rust";
-  }
 }

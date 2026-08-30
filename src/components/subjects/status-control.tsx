@@ -32,7 +32,7 @@ export function StatusChip({
       <PopoverTrigger
         disabled={disabled}
         className={cn(
-          "text-2xs text-ink-600 inline-flex h-6 items-center gap-1.5 rounded-sm px-1.5 transition-colors",
+          "text-2xs text-ink-600 inline-flex h-6 items-center gap-1.5 rounded-xs px-1.5 transition-colors",
           "hover:bg-ink-100 hover:text-ink-900 disabled:pointer-events-none disabled:opacity-50",
         )}
         aria-label={`Status: ${META[status].label}. Change status.`}

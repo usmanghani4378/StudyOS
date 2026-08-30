@@ -298,3 +298,38 @@ Today's timetable keeps its own row component until the two are unified
 deliberately. Keyboard/precise rescheduling uses the Edit dialog; the
 dnd keyboard sensor remains registered but the dialog is the guaranteed
 path.
+
+## ADR-018 — Subjects as index + academic outline
+
+**Context.** Subjects rendered as boxed surfaces: a boxed index pane with
+rounded selection pills, a workspace header with an accent-colored coverage
+bar, and the whole syllabus inside one enclosing rounded container. R5
+asked for the Academic Ledger language without touching any behavior.
+
+**Decision.** Subjects is treated as an index plus a document workspace:
+
+- The index is a typographic rail — one line per subject (mono code,
+  title, covered/total fraction) separated by hairlines. Selection is ink
+  strength plus the subject's own accent marker (2px bar / underline), not
+  a filled pill; blue stays out of the index entirely.
+- Subject identity is an open header: quiet mono code, dominant title,
+  quiet counts, then a single 2px ink coverage rule with the fraction and
+  percentage in mono — measurement is ink, never accent color.
+- The outline is a document on paper: numbered units (`01`, `02`, mono),
+  indented topics and subtopics, hairline separators, quiet `+ add` rows.
+  No enclosing box; units are separated by rules, not cards.
+- Empty states are editorial sentences with a next action — no dashed or
+  filled placeholder boxes.
+- Responsive: one component renders a vertical index pane at lg+ and a
+  horizontal scrollable code+title rail below it; the workspace measure
+  matches Today (880px).
+
+All interaction logic is preserved unchanged: optimistic outline mirror,
+per-sibling-group drag reorder with the localStorage collapse key, inline
+rename, status popover, node/subject drawers, confirm dialogs, archive,
+and the study launcher.
+
+**Consequences.** `AddSubjectForm` became fully controlled (the index owns
+its open state so pane and rail share one form). Drawers keep their R1
+styling with sentence-case section labels. Subject accent color remains
+reserved to the index marker and outline spine.

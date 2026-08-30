@@ -122,7 +122,7 @@ export function SubjectDrawer({
               value={code}
               onChange={(event) => setCode(event.target.value.toUpperCase())}
               aria-label="Subject code"
-              className="border-rule-strong text-ink-950 focus:border-accent-400 bg-paper-raised h-8 w-full rounded-sm border px-2 font-mono text-xs tracking-wide uppercase outline-none"
+              className="border-rule-strong text-ink-950 focus:border-accent-400 bg-paper-raised h-8 w-full rounded-xs border px-2 font-mono text-xs tracking-wide uppercase outline-none"
             />
           </Field>
 
@@ -201,9 +201,7 @@ function Field({
   return (
     <div>
       <div className="mb-1.5 flex items-baseline justify-between gap-3">
-        <label className="text-2xs text-ink-600 font-medium tracking-[0.08em] uppercase">
-          {label}
-        </label>
+        <label className="section-label">{label}</label>
         {hint && <span className="text-2xs text-ink-400">{hint}</span>}
       </div>
       {children}

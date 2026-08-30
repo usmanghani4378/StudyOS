@@ -22,9 +22,11 @@ export interface IndexSubject {
 }
 
 /**
- * The subjects index pane. A dense list, not a card grid: accent marker,
- * code, title, and one honest fraction per subject. Selection follows the
- * route so the workspace is deep-linkable.
+ * The subjects index: a typographic navigation rail, not a card list.
+ * One line per subject — mono code, title, honest fraction — separated by
+ * hairlines. Selection is ink strength plus the subject's own accent
+ * marker; blue stays out of it. Rendered twice from one state: a vertical
+ * pane at lg+, a horizontal rail below it.
  */
 export function SubjectIndex({ subjects }: { subjects: IndexSubject[] }) {
   const pathname = usePathname();
@@ -35,107 +37,166 @@ export function SubjectIndex({ subjects }: { subjects: IndexSubject[] }) {
   const [showArchived, setShowArchived] = useState(false);
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="flex items-baseline justify-between px-4 pt-5 pb-2">
-        <p className="text-2xs text-ink-500 font-medium tracking-[0.08em] uppercase">Subjects</p>
-        <p className="tnum text-2xs text-ink-500">{active.length}</p>
+    <>
+      {/* Vertical pane (lg+) */}
+      <div className="border-rule hidden h-full flex-col lg:flex lg:w-[300px] lg:shrink-0 lg:border-r">
+        <div className="flex items-baseline justify-between px-4 pt-5 pb-2">
+          <p className="section-label">Subjects</p>
+          <p className="num text-2xs text-ink-500">{active.length}</p>
+        </div>
+
+        <nav aria-label="Subjects" className="min-h-0 flex-1 overflow-y-auto pb-3">
+          <ul>
+            {active.map((subject) => (
+              <li key={subject.id}>
+                <IndexItem subject={subject} pathname={pathname} />
+              </li>
+            ))}
+          </ul>
+
+          {archived.length > 0 && (
+            <div className="mt-4 px-3">
+              <button
+                type="button"
+                onClick={() => setShowArchived((value) => !value)}
+                aria-expanded={showArchived}
+                className="text-ink-500 hover:text-ink-800 flex w-full items-center gap-2 py-1.5 text-xs"
+              >
+                Archived <span className="num">({archived.length})</span>
+              </button>
+              {showArchived && (
+                <ul className="border-rule mt-1 border-t">
+                  {archived.map((subject) => (
+                    <li key={subject.id}>
+                      <IndexItem subject={subject} pathname={pathname} quiet />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+        </nav>
+
+        <div className="border-rule border-t px-3 py-2.5">
+          <button
+            type="button"
+            onClick={() => setAdding(true)}
+            className="text-ink-500 hover:bg-ink-50 hover:text-ink-800 flex h-8 w-full items-center gap-2 rounded-xs px-1 text-left text-[13px] transition-colors"
+          >
+            <span aria-hidden className="text-ink-400">
+              +
+            </span>
+            Add subject
+          </button>
+          {adding && (
+            <div className="mt-2">
+              <AddSubjectForm open onOpenChange={setAdding} />
+            </div>
+          )}
+        </div>
       </div>
 
-      <nav aria-label="Subjects" className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
-        <ul>
+      {/* Horizontal rail (below lg) */}
+      <div className="border-rule border-b lg:hidden">
+        <nav aria-label="Subjects" className="flex items-center gap-1 overflow-x-auto px-2 py-1.5">
           {active.map((subject) => {
             const selected = pathname === `/subjects/${subject.id}`;
             return (
-              <li key={subject.id}>
-                <Link
-                  href={`/subjects/${subject.id}`}
-                  aria-current={selected ? "page" : undefined}
-                  className={cn(
-                    "relative flex items-center gap-3 rounded-md px-2 py-2.5 transition-colors",
-                    selected ? "bg-ink-100" : "hover:bg-ink-50",
-                  )}
-                >
-                  {selected && (
-                    <span
-                      aria-hidden
-                      className={cn(
-                        "absolute top-1/2 left-0 h-7 w-[3px] -translate-y-1/2 rounded-full",
-                        accentClass(subject.accent),
-                      )}
-                    />
-                  )}
-                  <span
-                    aria-hidden
-                    className={cn("size-2 shrink-0 rounded-[2px]", accentClass(subject.accent))}
-                  />
-                  <span className="min-w-0 flex-1">
-                    <span className="text-2xs text-ink-500 block font-mono tracking-wide uppercase">
-                      {subject.code}
-                    </span>
-                    <span
-                      className={cn(
-                        "text-ink-900 block truncate text-[13px]",
-                        selected && "font-medium",
-                      )}
-                    >
-                      {subject.title}
-                    </span>
-                  </span>
-                  <span className="tnum text-ink-500 shrink-0 text-xs">
-                    {subject.total > 0 ? `${subject.covered}/${subject.total}` : "—"}
-                  </span>
-                </Link>
-              </li>
+              <Link
+                key={subject.id}
+                href={`/subjects/${subject.id}`}
+                aria-current={selected ? "page" : undefined}
+                className={cn(
+                  "flex shrink-0 items-baseline gap-1.5 border-b-2 px-2.5 py-2 text-[13px] whitespace-nowrap transition-colors",
+                  selected
+                    ? accentBorder(subject.accent)
+                    : "text-ink-600 hover:text-ink-900 border-transparent",
+                )}
+              >
+                <span className="num text-ink-500 text-[11px] tracking-wide">{subject.code}</span>
+                <span className={cn(selected && "text-ink-950 font-medium")}>{subject.title}</span>
+              </Link>
             );
           })}
-        </ul>
-
-        {archived.length > 0 && (
-          <div className="border-ink-100 mt-3 border-t pt-3">
-            <button
-              type="button"
-              onClick={() => setShowArchived((value) => !value)}
-              aria-expanded={showArchived}
-              className="text-ink-500 hover:text-ink-800 flex w-full items-center gap-2 px-2 py-1.5 text-xs"
-            >
-              <span className="tnum">Archived ({archived.length})</span>
-            </button>
-            {showArchived && (
-              <ul className="mt-1">
-                {archived.map((subject) => (
-                  <li key={subject.id}>
-                    <Link
-                      href={`/subjects/${subject.id}`}
-                      className="hover:bg-ink-50 flex items-center gap-3 rounded-md px-2 py-2 transition-colors"
-                    >
-                      <span aria-hidden className="bg-ink-300 size-2 shrink-0 rounded-[2px]" />
-                      <span className="min-w-0 flex-1">
-                        <span className="text-2xs text-ink-400 block font-mono tracking-wide uppercase">
-                          {subject.code}
-                        </span>
-                        <span className="text-ink-600 block truncate text-[13px]">
-                          {subject.title}
-                        </span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
+          <button
+            type="button"
+            onClick={() => setAdding(true)}
+            className="text-ink-500 hover:text-ink-800 shrink-0 px-2.5 py-2 text-[13px]"
+          >
+            + Add
+          </button>
+        </nav>
+        {adding && (
+          <div className="border-rule border-t px-3 py-2.5">
+            <AddSubjectForm open onOpenChange={setAdding} />
           </div>
         )}
-      </nav>
-
-      <div className="border-rule border-t p-3">
-        <AddSubjectForm open={adding} onOpenChange={setAdding} />
       </div>
-    </div>
+    </>
+  );
+}
+
+function IndexItem({
+  subject,
+  pathname,
+  quiet = false,
+}: {
+  subject: IndexSubject;
+  pathname: string;
+  quiet?: boolean;
+}) {
+  const selected = pathname === `/subjects/${subject.id}`;
+  return (
+    <Link
+      href={`/subjects/${subject.id}`}
+      aria-current={selected ? "page" : undefined}
+      className={cn(
+        "group border-rule relative flex items-baseline gap-2.5 border-b px-3 py-2.5 pr-2 transition-colors last:border-b-0",
+        selected ? "bg-transparent" : "hover:bg-ink-50",
+      )}
+    >
+      {selected && (
+        <span
+          aria-hidden
+          className={cn(
+            "absolute top-1/2 left-0 h-6 w-[2px] -translate-y-1/2",
+            accentBg(subject.accent),
+          )}
+        />
+      )}
+      <span
+        aria-hidden
+        className={cn(
+          "mt-1 size-1.5 shrink-0 self-start rounded-[2px]",
+          quiet ? "bg-ink-300" : accentBg(subject.accent),
+        )}
+      />
+      <span
+        className={cn(
+          "num w-14 shrink-0 text-[11px] tracking-wide",
+          quiet ? "text-ink-400" : "text-ink-500",
+        )}
+      >
+        {subject.code}
+      </span>
+      <span
+        className={cn(
+          "min-w-0 flex-1 truncate text-[13px]",
+          selected ? "text-ink-950 font-medium" : quiet ? "text-ink-500" : "text-ink-700",
+        )}
+      >
+        {subject.title}
+      </span>
+      <span className={cn("num shrink-0 text-xs", quiet ? "text-ink-400" : "text-ink-500")}>
+        {subject.total > 0 ? `${subject.covered}/${subject.total}` : "—"}
+      </span>
+    </Link>
   );
 }
 
 /**
- * Subject creation, inline where the subject will live. Shared by the
- * index footer and the empty-state guidance.
+ * Subject creation, inline where the subject will live. Opened by the
+ * index's quiet "+ Add subject" affordance (pane footer or rail).
  */
 export function AddSubjectForm({
   open,
@@ -150,13 +211,7 @@ export function AddSubjectForm({
   const [accent, setAccent] = useState<SubjectAccent>("slate");
   const { run, pending, error } = useAction(createSubjectAction);
 
-  if (!open) {
-    return (
-      <Button size="sm" className="w-full" onClick={() => onOpenChange(true)}>
-        Add subject
-      </Button>
-    );
-  }
+  if (!open) return null;
 
   async function submit() {
     if (!code.trim() || !title.trim()) return;
@@ -178,7 +233,7 @@ export function AddSubjectForm({
           onKeyDown={(event) => event.key === "Enter" && void submit()}
           placeholder="CODE"
           aria-label="Subject code"
-          className="border-rule-strong text-ink-950 placeholder:text-ink-400 focus:border-accent-400 bg-paper-raised h-8 w-24 shrink-0 rounded-sm border px-2 font-mono text-xs tracking-wide uppercase outline-none"
+          className="border-rule-strong text-ink-950 placeholder:text-ink-400 focus:border-accent-400 bg-paper-raised h-8 w-24 shrink-0 rounded-xs border px-2 font-mono text-xs tracking-wide uppercase outline-none"
         />
         <input
           value={title}
@@ -186,7 +241,7 @@ export function AddSubjectForm({
           onKeyDown={(event) => event.key === "Enter" && void submit()}
           placeholder="Subject title"
           aria-label="Subject title"
-          className="border-rule-strong text-ink-950 placeholder:text-ink-400 focus:border-accent-400 bg-paper-raised h-8 min-w-0 flex-1 rounded-sm border px-2 text-[13px] outline-none"
+          className="border-rule-strong text-ink-950 placeholder:text-ink-400 focus:border-accent-400 bg-paper-raised h-8 min-w-0 flex-1 rounded-xs border px-2 text-[13px] outline-none"
         />
       </div>
       <div className="flex items-center justify-between">
@@ -199,11 +254,11 @@ export function AddSubjectForm({
               aria-pressed={accent === value}
               onClick={() => setAccent(value)}
               className={cn(
-                "size-4 rounded-full border transition-transform",
+                "size-3.5 rounded-[2px] border transition-colors",
                 accent === value
                   ? "border-ink-800 ring-ink-400 ring-1 ring-offset-1"
                   : "border-transparent opacity-70 hover:opacity-100",
-                accentClass(value),
+                accentBg(value),
               )}
             />
           ))}
@@ -217,12 +272,16 @@ export function AddSubjectForm({
           </Button>
         </div>
       </div>
-      {error && <p className="text-2xs text-danger-700">{error}</p>}
+      {error && (
+        <p className="text-2xs text-danger-700" role="alert">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
 
-function accentClass(accent: SubjectAccent): string {
+function accentBg(accent: SubjectAccent): string {
   switch (accent) {
     case "slate":
       return "bg-subject-slate";
@@ -234,5 +293,20 @@ function accentClass(accent: SubjectAccent): string {
       return "bg-subject-plum";
     case "rust":
       return "bg-subject-rust";
+  }
+}
+
+function accentBorder(accent: SubjectAccent): string {
+  switch (accent) {
+    case "slate":
+      return "border-subject-slate text-ink-950";
+    case "blue":
+      return "border-subject-blue text-ink-950";
+    case "green":
+      return "border-subject-green text-ink-950";
+    case "plum":
+      return "border-subject-plum text-ink-950";
+    case "rust":
+      return "border-subject-rust text-ink-950";
   }
 }

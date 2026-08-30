@@ -321,13 +321,13 @@ export function CurriculumOutline({
 
   if (units.length === 0) {
     return (
-      <div className="border-rule bg-paper-raised rounded-md border px-6 py-14 text-center">
-        <h3 className="text-ink-950 text-sm font-semibold">Build the syllabus</h3>
-        <p className="text-ink-600 mx-auto mt-1.5 max-w-[46ch] text-[13px] leading-6">
-          Start with a unit — a chapter or module. Topics nest inside units; subtopics inside
-          topics. Progress is marked on topics as you cover them.
+      <section aria-label="Outline" className="mt-6">
+        <h2 className="section-label">Outline</h2>
+        <p className="text-ink-600 mt-2 max-w-[52ch] text-sm leading-7">
+          No units yet. Start with a unit — a chapter or module; topics nest inside units and
+          subtopics inside topics. Progress is marked on topics as you cover them.
         </p>
-        <div className="mt-6">
+        <div className="mt-3">
           <AddNodeForm
             subjectId={subjectId}
             parentId={null}
@@ -337,13 +337,14 @@ export function CurriculumOutline({
             onOpenChange={(open) => setAddTarget(open ? "root" : null)}
           />
         </div>
-      </div>
+      </section>
     );
   }
 
   return (
     <>
-      <div className="border-rule bg-paper-raised rounded-md border px-4 py-2">
+      <section aria-label="Outline" className="mt-6">
+        <h2 className="section-label mb-1">Outline</h2>
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
           <SortableContext items={unitIds} strategy={verticalListSortingStrategy}>
             {units.map((unit, index) => (
@@ -359,7 +360,7 @@ export function CurriculumOutline({
           </SortableContext>
         </DndContext>
 
-        <div className="border-ink-100 mt-1 border-t pt-1">
+        <div className="border-rule mt-1 border-t">
           <AddNodeForm
             subjectId={subjectId}
             parentId={null}
@@ -369,7 +370,7 @@ export function CurriculumOutline({
             onOpenChange={(open) => setAddTarget(open ? "root" : null)}
           />
         </div>
-      </div>
+      </section>
 
       {actionError && (
         <p className="text-danger-700 mt-3 text-xs" role="alert">

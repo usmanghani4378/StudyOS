@@ -41,7 +41,7 @@ export function AddNodeForm({
         type="button"
         onClick={() => onOpenChange(true)}
         className={cn(
-          "text-ink-500 hover:bg-ink-50 hover:text-ink-800 flex h-8 w-full items-center gap-2 rounded-sm px-1 text-left text-[13px] transition-colors",
+          "text-ink-500 hover:bg-ink-50 hover:text-ink-800 flex h-8 w-full items-center gap-2 rounded-xs px-1 text-left text-[13px] transition-colors",
           quiet && "h-7 text-xs",
         )}
       >
@@ -96,7 +96,7 @@ export function AddNodeForm({
           onBlur={() => {
             if (!title.trim()) close();
           }}
-          className="border-rule-strong text-ink-950 placeholder:text-ink-400 bg-paper-raised h-7 w-full min-w-0 rounded-sm border px-2 text-[13px] outline-none disabled:opacity-60"
+          className="border-rule-strong text-ink-950 placeholder:text-ink-400 bg-paper-raised h-7 w-full min-w-0 rounded-xs border px-2 text-[13px] outline-none disabled:opacity-60"
         />
       </div>
       {error && <p className="text-2xs text-danger-700 mt-1.5 pl-[14px]">{error}</p>}
