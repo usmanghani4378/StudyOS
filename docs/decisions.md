@@ -365,3 +365,35 @@ uppercase kickers, and error/404 surfaces predated the vocabulary.
 submission semantics are preserved (the daily target still saves through
 `setDailyTargetAction`). Dashed borders that remain (planner half-hour
 whispers, cancelled blocks, swap targets) are semantic, not decorative.
+
+## ADR-020 — R7 finishing rules: motion budget, keyboard guarantees, deliberate limits
+
+**Context.** The redesign's final pass audited motion, accessibility,
+and the remaining deferrals across all screens.
+
+**Decision.**
+
+- The motion system is closed at three families (clock/tick, state
+  cross-fades, completion settle; 150ms ease-out, 500ms measurement
+  widths, 1000ms linear ruler) — enumerated in `docs/design-system.md`.
+  No motion library; the global `prefers-reduced-motion` kill switch
+  covers every animation and transition, rulers and position eases
+  included.
+- Keyboard guarantees: Focus's Space shortcut ignores modifier keys
+  (Ctrl/Cmd/Alt+Space belong to the OS and IMEs — input-source
+  switching must never toggle a session); the shell's collapsed icon
+  rail names every nav item via `sr-only` (visible labels are
+  `aria-hidden` duplicates); precise keyboard rescheduling stays in the
+  Planner's Edit dialog.
+- Duplicate "Start studying" resolved by weight, not removal: the page
+  owns the ink primary, the shell a quiet secondary — both live because
+  they answer different questions ("start now" vs "start from
+  anywhere").
+- Deliberate limits, restated: no keyboard-drag geometry on the Planner
+  sheet (ADR-017); the now-line hides outside the sheet's axis range
+  rather than clamping to a meaningless edge; very tall planner days
+  are not collapsed (needs a designed solution, not a patch).
+
+**Consequences.** The dead `Panel`/`PanelHeader` aliases missed in the
+R6 commit are deleted (zero consumers). No business, schema, or service
+changes anywhere in R7.

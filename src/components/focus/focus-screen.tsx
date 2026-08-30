@@ -41,6 +41,9 @@ export function FocusScreen({ view }: { view: SessionView }) {
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.code !== "Space" || completing) return;
+      // Ctrl/Cmd/Alt+Space belongs to the OS and IMEs (e.g. input-source
+      // switching) — never to us.
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
       const target = event.target as HTMLElement | null;
       if (target && ["INPUT", "TEXTAREA", "SELECT", "BUTTON"].includes(target.tagName)) return;
       event.preventDefault();

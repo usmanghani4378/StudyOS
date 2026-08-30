@@ -119,8 +119,19 @@ is always ink, never a subject accent.
   Round (`rounded-full`) belongs to status dots only.
 - Shadow: `shadow-overlay` only for dialogs, drawers, popovers. Document
   surfaces use rules, never shadows.
-- Motion: 150ms ease-out, appear/disappear only, plus the global
-  `prefers-reduced-motion` kill switch. Hover changes color only.
+- Motion: 150ms ease-out for state changes, plus the global
+  `prefers-reduced-motion` kill switch (every animation and transition,
+  including rulers and position eases). Hover changes color only. The
+  whole motion system is three families:
+  1. **Clock/tick** — Focus's elapsed clock and its planned-duration
+     ruler (width interpolates with the 1s tick; 1000ms linear).
+  2. **State cross-fades** — idle↔running↔paused swaps (opacity/color
+     ≤150ms; the Focus room and Today instrument fade in on mount),
+     500ms width eases on measurement rules (Today's target line,
+     Subjects coverage), and the Planner sheet's blocks easing 150ms
+     to their slot after a swap.
+  3. **Completion settle** — the reflection replaces the room with one
+     150ms fade; nothing bounces, scales, or slides in.
 
 ## Structural vocabulary (rules, not boxes)
 
@@ -171,9 +182,11 @@ every screen has migrated; do not use them in new code.
 | `accent`    | accent-600 filled                        | Focus's Finish only — nowhere else     |
 | `IconButton`| quiet icon square, mandatory `label`     | Named utility actions                  |
 
-Hierarchy rules: one ink-filled primary per region (sidebar quick-start
-counts as the shell's). No two identical filled buttons side by side.
-All buttons: 2px radius, color-only hover.
+Hierarchy rules: one ink-filled primary per region. **The page owns the
+primary Start action; the shell carries a quiet secondary Start** for
+when the student is elsewhere in the app — different weight, different
+context, so they never compete. No two identical filled buttons side by
+side. All buttons: 2px radius, color-only hover.
 
 ## Content-width roles
 

@@ -137,7 +137,10 @@ function NavItem({
         >
           {icon}
         </span>
-        <span className="hidden lg:inline">{label}</span>
+        <span className="hidden lg:inline" aria-hidden>
+          {label}
+        </span>
+        <span className="sr-only">{label}</span>
       </Link>
     </li>
   );

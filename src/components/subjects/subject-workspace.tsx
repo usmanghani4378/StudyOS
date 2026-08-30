@@ -153,7 +153,7 @@ export function SubjectWorkspace({
             >
               <span
                 aria-hidden
-                className="bg-ink-900 block h-full"
+                className="bg-ink-900 block h-full transition-[width] duration-500 ease-out"
                 style={{ width: `${coverage}%` }}
               />
             </span>

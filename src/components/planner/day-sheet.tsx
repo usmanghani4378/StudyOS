@@ -380,7 +380,7 @@ function SheetBlock({
         width: `calc(${widthPct}% - 6px)`,
       }}
       className={cn(
-        "group overflow-hidden rounded-xs border px-3 py-1.5 select-none",
+        "group overflow-hidden rounded-xs border px-3 py-1.5 transition-[top] duration-150 ease-out select-none",
         dragHandleProps && "cursor-grab active:cursor-grabbing",
         isCancelled
           ? "border-rule border-dashed opacity-60"
