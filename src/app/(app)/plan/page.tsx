@@ -33,6 +33,7 @@ export default async function PlanPage({
       weekMinutes={weekMinutes}
       tasks={tasks}
       todayKey={dayKey(new Date())}
+      now={new Date()}
     />
   );
 }

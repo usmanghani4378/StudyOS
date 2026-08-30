@@ -269,3 +269,32 @@ canvas→`paper`, sidebar quick-start→ink primary, target bar→ink fill) so
 nothing looks half-migrated; composition, spacing, and kicker cleanup
 happen per screen in R2–R6. Screens must use the vocabulary — new code
 may not reintroduce white boxes, blue buttons, or `Panel`.
+
+## ADR-017 — Planner is a time map; drag stays a slot swap
+
+**Context.** The planner rendered the day as a flat list and the week as
+seven bordered cards; time had no geometry, and the R4 brief asked for a
+spatial timetable without changing scheduling semantics.
+
+**Decision.** The day is drawn as a sheet: a mono time gutter, hour rules
+with half-hour whispers, blocks positioned and sized by actual time and
+duration (64px per hour, 40px minimum for legibility, greedy lanes when
+blocks overlap), and a now-line established from the server clock and
+ticked once a minute inside itself. The week is one continuous ruler with
+typographic day columns and 2px proportional marks.
+
+Dragging is unchanged in contract: only the day's planned blocks join the
+sortable set, and a drop exchanges two entries of the time-ordered id
+list — the existing `reorderDayBlocks` reassigns the day's slots in list
+order, so the dragged pair trade times and every other block keeps its
+own. Precise time changes remain in the Edit dialog.
+
+This also fixed a real bug: the old sortable set registered every block
+(including completed), which the service rejects — reordering on a day
+with a completed block always failed with "The day changed".
+
+**Consequences.** `BlockRow` is deleted (planner-owned rendering now);
+Today's timetable keeps its own row component until the two are unified
+deliberately. Keyboard/precise rescheduling uses the Edit dialog; the
+dnd keyboard sensor remains registered but the dialog is the guaranteed
+path.
