@@ -190,7 +190,7 @@ export function StartSessionDialog({
                       "h-8 rounded-sm border px-3 text-[13px] transition-colors",
                       plannedMinutes === minutes
                         ? "border-accent-600 bg-accent-50 text-accent-800 font-medium"
-                        : "border-ink-300 text-ink-700 hover:bg-ink-50 bg-white",
+                        : "border-rule-strong text-ink-700 hover:bg-ink-50 bg-paper-raised",
                     )}
                   >
                     {minutes} m
@@ -204,7 +204,7 @@ export function StartSessionDialog({
                     "h-8 rounded-sm border px-3 text-[13px] transition-colors",
                     plannedMinutes === null
                       ? "border-accent-600 bg-accent-50 text-accent-800 font-medium"
-                      : "border-ink-300 text-ink-700 hover:bg-ink-50 bg-white",
+                      : "border-rule-strong text-ink-700 hover:bg-ink-50 bg-paper-raised",
                   )}
                 >
                   Open-ended
@@ -256,7 +256,7 @@ export function StartSessionDialog({
 }
 
 const inputClass =
-  "h-8 w-full rounded-sm border border-ink-300 bg-white px-2 text-[13px] text-ink-900 outline-none focus:border-accent-400";
+  "h-8 w-full rounded-sm border border-rule-strong bg-paper-raised px-2 text-[13px] text-ink-900 outline-none focus:border-accent-400";
 
 function SelectField({
   label,

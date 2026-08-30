@@ -28,7 +28,7 @@ export function StudyPreferences({ targetMinutes }: { targetMinutes: number }) {
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           aria-label="Daily study target in minutes"
-          className="tnum border-ink-300 text-ink-900 focus:border-accent-400 h-8 w-24 rounded-sm border bg-white px-2 text-[13px] outline-none"
+          className="tnum border-rule-strong text-ink-900 focus:border-accent-400 bg-paper-raised h-8 w-24 rounded-sm border px-2 text-[13px] outline-none"
         />
         <span className="text-ink-600 text-[13px]">minutes per day</span>
         <Button

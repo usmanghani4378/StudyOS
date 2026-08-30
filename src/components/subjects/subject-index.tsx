@@ -126,7 +126,7 @@ export function SubjectIndex({ subjects }: { subjects: IndexSubject[] }) {
         )}
       </nav>
 
-      <div className="border-ink-200 border-t p-3">
+      <div className="border-rule border-t p-3">
         <AddSubjectForm open={adding} onOpenChange={setAdding} />
       </div>
     </div>
@@ -178,7 +178,7 @@ export function AddSubjectForm({
           onKeyDown={(event) => event.key === "Enter" && void submit()}
           placeholder="CODE"
           aria-label="Subject code"
-          className="border-ink-300 text-ink-950 placeholder:text-ink-400 focus:border-accent-400 h-8 w-24 shrink-0 rounded-sm border bg-white px-2 font-mono text-xs tracking-wide uppercase outline-none"
+          className="border-rule-strong text-ink-950 placeholder:text-ink-400 focus:border-accent-400 bg-paper-raised h-8 w-24 shrink-0 rounded-sm border px-2 font-mono text-xs tracking-wide uppercase outline-none"
         />
         <input
           value={title}
@@ -186,7 +186,7 @@ export function AddSubjectForm({
           onKeyDown={(event) => event.key === "Enter" && void submit()}
           placeholder="Subject title"
           aria-label="Subject title"
-          className="border-ink-300 text-ink-950 placeholder:text-ink-400 focus:border-accent-400 h-8 min-w-0 flex-1 rounded-sm border bg-white px-2 text-[13px] outline-none"
+          className="border-rule-strong text-ink-950 placeholder:text-ink-400 focus:border-accent-400 bg-paper-raised h-8 min-w-0 flex-1 rounded-sm border px-2 text-[13px] outline-none"
         />
       </div>
       <div className="flex items-center justify-between">

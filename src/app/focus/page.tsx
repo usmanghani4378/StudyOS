@@ -20,7 +20,7 @@ export default function FocusPage() {
 
   if (!active) {
     return (
-      <main className="bg-ink-25 flex h-dvh items-center justify-center px-8">
+      <main className="bg-paper flex h-dvh items-center justify-center px-8">
         <div className="max-w-[420px] text-center">
           <p className="text-2xs text-ink-500 font-mono tracking-[0.08em] uppercase">
             No active session

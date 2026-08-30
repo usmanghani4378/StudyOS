@@ -70,14 +70,14 @@ export default function TodayPage() {
           </div>
 
           {overview.blocksToday.length === 0 ? (
-            <div className="border-ink-300 rounded-md border border-dashed bg-white px-5 py-6 text-center">
+            <div className="border-rule-strong bg-paper-raised rounded-md border border-dashed px-5 py-6 text-center">
               <p className="text-ink-700 text-[13px]">Your day is open.</p>
               <p className="text-2xs text-ink-500 mt-0.5">
                 Plan study time in the planner, or start studying right away.
               </p>
             </div>
           ) : (
-            <div className="border-ink-200 rounded-md border bg-white px-4">
+            <div className="border-rule bg-paper-raised rounded-md border px-4">
               {overview.blocksToday.map((block) => (
                 <BlockRow key={block.id} block={block} />
               ))}
@@ -86,7 +86,11 @@ export default function TodayPage() {
         </section>
 
         <div className="grid gap-8 md:grid-cols-2">
-          <TasksPanel due={tasks.due} undated={tasks.undated} completedToday={tasks.completedToday} />
+          <TasksPanel
+            due={tasks.due}
+            undated={tasks.undated}
+            completedToday={tasks.completedToday}
+          />
           <StudyTimeSummary weekMs={overview.weekMs} bySubject={overview.bySubject} />
         </div>
 
@@ -95,7 +99,7 @@ export default function TodayPage() {
             <h2 className="text-2xs text-ink-500 mb-3 font-medium tracking-[0.08em] uppercase">
               Studied today
             </h2>
-            <ul className="border-ink-200 rounded-md border bg-white px-4">
+            <ul className="border-rule bg-paper-raised rounded-md border px-4">
               {overview.todaySessions.map((view) => (
                 <li
                   key={view.session.id}

@@ -32,7 +32,7 @@ export function DialogContent({
       <RadixDialog.Content
         className={cn(
           "fixed top-1/2 left-1/2 z-50 w-[calc(100vw-32px)] max-w-[440px] -translate-x-1/2 -translate-y-1/2",
-          "border-ink-200 shadow-overlay animate-overlay-in rounded-lg border bg-white p-6",
+          "border-rule shadow-overlay animate-overlay-in bg-paper-raised rounded-lg border p-6",
           className,
         )}
       >

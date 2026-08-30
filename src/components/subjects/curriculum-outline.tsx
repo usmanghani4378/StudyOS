@@ -321,7 +321,7 @@ export function CurriculumOutline({
 
   if (units.length === 0) {
     return (
-      <div className="border-ink-200 rounded-md border bg-white px-6 py-14 text-center">
+      <div className="border-rule bg-paper-raised rounded-md border px-6 py-14 text-center">
         <h3 className="text-ink-950 text-sm font-semibold">Build the syllabus</h3>
         <p className="text-ink-600 mx-auto mt-1.5 max-w-[46ch] text-[13px] leading-6">
           Start with a unit — a chapter or module. Topics nest inside units; subtopics inside
@@ -343,7 +343,7 @@ export function CurriculumOutline({
 
   return (
     <>
-      <div className="border-ink-200 rounded-md border bg-white px-4 py-2">
+      <div className="border-rule bg-paper-raised rounded-md border px-4 py-2">
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
           <SortableContext items={unitIds} strategy={verticalListSortingStrategy}>
             {units.map((unit, index) => (

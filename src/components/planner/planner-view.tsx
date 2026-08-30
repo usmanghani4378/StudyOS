@@ -113,7 +113,7 @@ export function PlannerView({
       <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_300px]">
         <section>
           {blocks.length === 0 ? (
-            <div className="border-ink-300 rounded-md border border-dashed bg-white px-5 py-8 text-center">
+            <div className="border-rule-strong bg-paper-raised rounded-md border border-dashed px-5 py-8 text-center">
               <p className="text-ink-700 text-[13px]">No study blocks this day.</p>
               <p className="text-2xs text-ink-500 mt-0.5">
                 Plan time for a subject — blocks launch straight into Focus Mode.
@@ -122,7 +122,7 @@ export function PlannerView({
             </div>
           ) : (
             <>
-              <div className="border-ink-200 rounded-md border bg-white px-4">
+              <div className="border-rule bg-paper-raised rounded-md border px-4">
                 <DndContext
                   sensors={sensors}
                   collisionDetection={closestCenter}
@@ -148,7 +148,7 @@ export function PlannerView({
                 </p>
               )}
 
-              <div className="border-ink-200 text-2xs text-ink-500 mt-4 flex flex-wrap items-center gap-x-6 gap-y-1 border-t pt-3">
+              <div className="border-rule text-2xs text-ink-500 mt-4 flex flex-wrap items-center gap-x-6 gap-y-1 border-t pt-3">
                 <span className="tnum">Planned {formatMinutes(plannedMinutes)}</span>
                 <span className="tnum">
                   Completed {completedMs > 0 ? formatDurationMs(completedMs) : "0 m"}
@@ -171,7 +171,7 @@ export function PlannerView({
           {tasks.length === 0 ? (
             <p className="text-ink-500 text-[13px] leading-6">No tasks due. Add them from Today.</p>
           ) : (
-            <ul className="border-ink-200 rounded-md border bg-white px-3">
+            <ul className="border-rule bg-paper-raised rounded-md border px-3">
               {tasks.map((view) => (
                 <TaskRow key={view.task.id} view={view} />
               ))}
@@ -251,14 +251,14 @@ function DayNav({ day, todayKey }: { day: Date; todayKey: string }) {
       <Link
         href={`/plan?date=${prev}`}
         aria-label="Previous day"
-        className="border-ink-300 text-ink-600 hover:bg-ink-50 inline-flex size-8 items-center justify-center rounded-sm border bg-white"
+        className="border-rule-strong text-ink-600 hover:bg-ink-50 bg-paper-raised inline-flex size-8 items-center justify-center rounded-sm border"
       >
         <ChevronLeft size={14} aria-hidden />
       </Link>
       {!isToday && (
         <Link
           href="/plan"
-          className="border-ink-300 text-ink-700 hover:bg-ink-50 mx-1 inline-flex h-8 items-center rounded-sm border bg-white px-3 text-[13px]"
+          className="border-rule-strong text-ink-700 hover:bg-ink-50 bg-paper-raised mx-1 inline-flex h-8 items-center rounded-sm border px-3 text-[13px]"
         >
           Today
         </Link>
@@ -266,7 +266,7 @@ function DayNav({ day, todayKey }: { day: Date; todayKey: string }) {
       <Link
         href={`/plan?date=${next}`}
         aria-label="Next day"
-        className="border-ink-300 text-ink-600 hover:bg-ink-50 inline-flex size-8 items-center justify-center rounded-sm border bg-white"
+        className="border-rule-strong text-ink-600 hover:bg-ink-50 bg-paper-raised inline-flex size-8 items-center justify-center rounded-sm border"
       >
         <ChevronRight size={14} aria-hidden />
       </Link>
@@ -302,7 +302,7 @@ function WeekStrip({
               "rounded-md border px-2 py-2.5 text-center transition-colors",
               selected
                 ? "border-accent-600 bg-accent-50"
-                : "border-ink-200 hover:bg-ink-50 bg-white",
+                : "border-rule hover:bg-ink-50 bg-paper-raised",
             )}
           >
             <p className="text-2xs text-ink-500 tracking-wide uppercase">

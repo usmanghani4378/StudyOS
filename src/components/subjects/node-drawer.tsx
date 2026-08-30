@@ -153,7 +153,7 @@ export function NodeDrawer({
               }}
               placeholder="e.g. §3.2 First law of thermodynamics"
               aria-label="Syllabus reference"
-              className="border-ink-300 text-ink-950 placeholder:text-ink-400 focus:border-accent-400 h-8 w-full rounded-sm border bg-white px-2 font-mono text-xs outline-none"
+              className="border-rule-strong text-ink-950 placeholder:text-ink-400 focus:border-accent-400 bg-paper-raised h-8 w-full rounded-sm border px-2 font-mono text-xs outline-none"
             />
           </section>
 
@@ -167,7 +167,7 @@ export function NodeDrawer({
                   value={currentParentId ?? undefined}
                   onChange={(event) => void handleMove(event.target.value)}
                   aria-label="Unit for this topic"
-                  className="border-ink-300 text-ink-900 focus:border-accent-400 h-8 w-full rounded-sm border bg-white px-2 text-[13px] outline-none"
+                  className="border-rule-strong text-ink-900 focus:border-accent-400 bg-paper-raised h-8 w-full rounded-sm border px-2 text-[13px] outline-none"
                 >
                   {moveTargets.units.map((unit) => (
                     <option key={unit.id} value={unit.id}>
@@ -180,7 +180,7 @@ export function NodeDrawer({
                   value={currentParentId ?? undefined}
                   onChange={(event) => void handleMove(event.target.value)}
                   aria-label="Topic for this subtopic"
-                  className="border-ink-300 text-ink-900 focus:border-accent-400 h-8 w-full rounded-sm border bg-white px-2 text-[13px] outline-none"
+                  className="border-rule-strong text-ink-900 focus:border-accent-400 bg-paper-raised h-8 w-full rounded-sm border px-2 text-[13px] outline-none"
                 >
                   {moveTargets.topics.map((topic) => (
                     <option key={topic.id} value={topic.id}>
@@ -209,7 +209,7 @@ export function NodeDrawer({
               rows={5}
               placeholder="Landmarks, derivations to revisit, common exam angles…"
               aria-label="Notes"
-              className="border-ink-300 text-ink-900 placeholder:text-ink-400 focus:border-accent-400 w-full resize-y rounded-sm border bg-white px-2 py-1.5 text-[13px] leading-6 outline-none"
+              className="border-rule-strong text-ink-900 placeholder:text-ink-400 focus:border-accent-400 bg-paper-raised w-full resize-y rounded-sm border px-2 py-1.5 text-[13px] leading-6 outline-none"
             />
           </section>
 
@@ -218,7 +218,7 @@ export function NodeDrawer({
               Recorded work
             </h3>
             {topicStudy && topicStudy.count > 0 ? (
-              <div className="border-ink-200 rounded-sm border bg-white px-3 py-3">
+              <div className="border-rule bg-paper-raised rounded-sm border px-3 py-3">
                 <p className="tnum text-ink-800 text-[13px]">
                   <span className="text-ink-950 font-medium">
                     {formatDurationMs(topicStudy.ms)}
@@ -230,7 +230,7 @@ export function NodeDrawer({
                 </p>
               </div>
             ) : (
-              <div className="border-ink-200 bg-ink-50 rounded-sm border px-3 py-3">
+              <div className="border-rule bg-ink-50 rounded-sm border px-3 py-3">
                 <p className="text-ink-700 text-[13px] leading-6">
                   No study sessions recorded for this {node.kind} yet.
                 </p>

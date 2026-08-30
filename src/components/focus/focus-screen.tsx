@@ -57,7 +57,7 @@ export function FocusScreen({ view }: { view: SessionView }) {
   }
 
   return (
-    <main className="bg-ink-25 flex h-dvh flex-col">
+    <main className="bg-paper flex h-dvh flex-col">
       {completing ? (
         <SessionCompletion view={view} elapsedMs={elapsed} onDone={() => router.push("/today")} />
       ) : (

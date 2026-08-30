@@ -236,3 +236,36 @@ fresh database and the existing dev database.
 **Consequences.** Convention updated: generated migrations must be
 *applied to a fresh throwaway database* before commit — generation alone
 is not proof. Hand-edits remain a last resort, documented in the commit.
+
+## ADR-016 — Academic Ledger foundation (R1)
+
+**Context.** The redesign audit (`docs/redesign/audit-and-plan.md`) found
+the product read as a generic dashboard: 53 white box-surfaces, blue as the
+default button color (up to 5 filled-blue controls per screen), kicker
+overuse, and one-radius-everywhere geometry.
+
+**Decision.** Adopt the Academic Ledger foundation, in `globals.css` and
+`ui/` primitives only — no screen redesigns in R1:
+
+- Two grounds: `paper` (warm canvas `#F7F5F0`) and `paper-raised`
+  (`#FDFCF9`, modules/overlays/inputs). Two rules: `rule`, `rule-strong`.
+- Blue (`accent`) marks links, active state, and selection — never buttons,
+  never measurement fills (progress bars are ink).
+- Buttons: `primary` = ink-900 filled (rare), `secondary` = paper-raised
+  everyday control, `ghost`, `danger`, plus a labeled `IconButton`.
+- Structural vocabulary over card stacks: `Section` (rule-separated,
+  default), `Module` (reserved enclosure), `DataTable`, `.data-row`,
+  `.timetable-row`, `.label-rail`, `.status-dot`, `.num`, `.section-label`
+  (default) and `.kicker` (rare). `Panel`/`PanelHeader` are deprecated
+  aliases.
+- Radius maps to elevation: 0 for lists/timetables/tables, 2px controls,
+  6px modules, 8px dialogs (maximum). Shadows for overlays only.
+- Full type scale to `3xl`, mono formalized for data via `.num`.
+- No new libraries.
+
+**Consequences.** All existing screens received a mechanical token pass
+(`bg-white`→`bg-paper-raised`, `border-ink-200/300`→`rule`/`rule-strong`,
+canvas→`paper`, sidebar quick-start→ink primary, target bar→ink fill) so
+nothing looks half-migrated; composition, spacing, and kicker cleanup
+happen per screen in R2–R6. Screens must use the vocabulary — new code
+may not reintroduce white boxes, blue buttons, or `Panel`.

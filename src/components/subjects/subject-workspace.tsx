@@ -140,14 +140,14 @@ export function SubjectWorkspace({
         </div>
 
         {subject.notes && (
-          <p className="border-ink-200 text-ink-600 mt-4 max-w-[72ch] border-l-2 pl-3 text-[13px] leading-6">
+          <p className="border-rule text-ink-600 mt-4 max-w-[72ch] border-l-2 pl-3 text-[13px] leading-6">
             {subject.notes}
           </p>
         )}
       </header>
 
       {subject.status === "archived" && (
-        <div className="border-ink-200 bg-ink-50 mb-5 flex items-center justify-between gap-4 rounded-md border px-4 py-2.5">
+        <div className="border-rule bg-ink-50 mb-5 flex items-center justify-between gap-4 rounded-md border px-4 py-2.5">
           <p className="text-ink-700 flex items-center gap-2 text-[13px]">
             <Archive size={14} aria-hidden className="text-ink-500" />
             This subject is archived — it stays out of planning and review.

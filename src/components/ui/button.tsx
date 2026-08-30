@@ -6,9 +6,21 @@ import { cn } from "@/lib/utils";
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "xs";
 
+/**
+ * Action hierarchy (Academic Ledger):
+ *
+ *   primary    ink-filled — the strongest action on a surface, used rarely
+ *   secondary  paper-raised with a rule border — the everyday control
+ *   ghost      text-only — tertiary actions inside dense rows
+ *   danger     semantic red — destructive actions, always confirmed
+ *
+ * Blue is NOT a button color: it marks links, active state, and selection.
+ * Radius 2px; hover changes color only — nothing scales or lifts.
+ */
 const variants: Record<Variant, string> = {
-  primary: "border border-accent-700 bg-accent-600 text-white hover:bg-accent-700",
-  secondary: "border border-ink-300 bg-white text-ink-800 hover:bg-ink-50 disabled:text-ink-400",
+  primary: "border border-ink-900 bg-ink-900 text-paper hover:bg-ink-800",
+  secondary:
+    "border border-rule bg-paper-raised text-ink-800 hover:border-rule-strong hover:bg-ink-50 disabled:text-ink-400",
   ghost:
     "border border-transparent text-ink-600 hover:bg-ink-100 hover:text-ink-900 disabled:text-ink-400",
   danger: "border border-danger-700 bg-danger-600 text-white hover:bg-danger-700",
@@ -26,11 +38,6 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   loading?: boolean;
 }
 
-/**
- * Button — the product's only button. Four quiet variants; 4px radius;
- * color-only hover (nothing scales or lifts). Spinner (not text change)
- * communicates pending state.
- */
 export function Button({
   variant = "secondary",
   size = "sm",
@@ -46,7 +53,7 @@ export function Button({
       type={type}
       disabled={disabled || loading}
       className={cn(
-        "inline-flex items-center justify-center gap-1.5 rounded-sm font-medium transition-colors",
+        "inline-flex items-center justify-center gap-1.5 rounded-xs font-medium transition-colors",
         "disabled:pointer-events-none disabled:opacity-60",
         variants[variant],
         sizes[size],
@@ -60,7 +67,10 @@ export function Button({
   );
 }
 
-/** Icon-only button. `label` is mandatory — icon-only controls must be named. */
+/**
+ * Icon-only button. `label` is mandatory — icon-only controls must be named.
+ * Compact utility action: quiet by default, square-ish (2px).
+ */
 export function IconButton({
   label,
   className,
@@ -73,7 +83,7 @@ export function IconButton({
       aria-label={label}
       title={label}
       className={cn(
-        "text-ink-500 inline-flex size-7 items-center justify-center rounded-sm transition-colors",
+        "text-ink-500 inline-flex size-7 items-center justify-center rounded-xs transition-colors",
         "hover:bg-ink-100 hover:text-ink-800 disabled:pointer-events-none disabled:opacity-40",
         className,
       )}

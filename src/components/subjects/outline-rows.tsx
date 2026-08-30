@@ -56,7 +56,7 @@ export function UnitBlock({
     <div
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={cn("border-ink-200 border-t first:border-t-0", isDragging && "opacity-60")}
+      className={cn("border-rule border-t first:border-t-0", isDragging && "opacity-60")}
     >
       <div className="group flex h-11 items-center gap-1.5">
         <IconButton
@@ -192,7 +192,7 @@ function TopicRow({ topic, api }: { topic: OutlineTopic; api: OutlineApi }) {
           onClick={() => api.onOpen(topic.id)}
           aria-label={`Open ${topic.title}`}
           title="Open details"
-          className="border-ink-300 hover:border-accent-500 hover:bg-accent-50 size-2.5 shrink-0 rounded-full border transition-colors"
+          className="border-rule-strong hover:border-accent-500 hover:bg-accent-50 size-2.5 shrink-0 rounded-full border transition-colors"
         />
 
         <InlineText

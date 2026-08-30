@@ -96,7 +96,7 @@ export function SessionCompletion({
                       "h-8 flex-1 rounded-sm border text-xs capitalize transition-colors",
                       difficulty === level
                         ? "border-accent-600 bg-accent-50 text-accent-800 font-medium"
-                        : "border-ink-300 text-ink-700 hover:bg-ink-50 bg-white",
+                        : "border-rule-strong text-ink-700 hover:bg-ink-50 bg-paper-raised",
                     )}
                   >
                     {level}
@@ -116,7 +116,7 @@ export function SessionCompletion({
                       "h-8 flex-1 rounded-sm border text-xs transition-colors",
                       needsRevision === value
                         ? "border-accent-600 bg-accent-50 text-accent-800 font-medium"
-                        : "border-ink-300 text-ink-700 hover:bg-ink-50 bg-white",
+                        : "border-rule-strong text-ink-700 hover:bg-ink-50 bg-paper-raised",
                     )}
                   >
                     {value ? "Yes" : "No"}
@@ -140,7 +140,7 @@ export function SessionCompletion({
           )}
 
           {view.task && (
-            <label className="border-ink-200 flex cursor-pointer items-center gap-2.5 rounded-sm border bg-white px-3 py-2.5">
+            <label className="border-rule bg-paper-raised flex cursor-pointer items-center gap-2.5 rounded-sm border px-3 py-2.5">
               <input
                 type="checkbox"
                 checked={completeTask}
@@ -184,7 +184,7 @@ export function SessionCompletion({
 }
 
 const textInput =
-  "w-full resize-y rounded-sm border border-ink-300 bg-white px-2.5 py-1.5 text-[13px] leading-6 text-ink-900 outline-none placeholder:text-ink-400 focus:border-accent-400";
+  "w-full resize-y rounded-sm border border-rule-strong bg-paper-raised px-2.5 py-1.5 text-[13px] leading-6 text-ink-900 outline-none placeholder:text-ink-400 focus:border-accent-400";
 
 function Field({
   label,
@@ -222,7 +222,7 @@ function Scale({ value, onChange }: { value: number | null; onChange: (next: num
             "tnum h-8 flex-1 rounded-sm border text-xs transition-colors",
             value === score
               ? "border-accent-600 bg-accent-50 text-accent-800 font-medium"
-              : "border-ink-300 text-ink-700 hover:bg-ink-50 bg-white",
+              : "border-rule-strong text-ink-700 hover:bg-ink-50 bg-paper-raised",
           )}
         >
           {score}

@@ -178,7 +178,7 @@ export function PlanBlockDialog({
                     "h-8 rounded-sm border px-3 text-[13px] transition-colors",
                     minutes === choice
                       ? "border-accent-600 bg-accent-50 text-accent-800 font-medium"
-                      : "border-ink-300 text-ink-700 hover:bg-ink-50 bg-white",
+                      : "border-rule-strong text-ink-700 hover:bg-ink-50 bg-paper-raised",
                   )}
                 >
                   {choice} m
@@ -195,7 +195,7 @@ export function PlanBlockDialog({
                   setMinutes(event.target.value === "" ? null : Number(event.target.value))
                 }
                 aria-label="Custom duration in minutes"
-                className="tnum border-ink-300 text-ink-900 focus:border-accent-400 h-8 w-24 rounded-sm border bg-white px-2 text-[13px] outline-none"
+                className="tnum border-rule-strong text-ink-900 focus:border-accent-400 bg-paper-raised h-8 w-24 rounded-sm border px-2 text-[13px] outline-none"
               />
             </div>
           </Field>
@@ -260,7 +260,7 @@ export function PlanBlockDialog({
 }
 
 const inputClass =
-  "h-8 w-full rounded-sm border border-ink-300 bg-white px-2 text-[13px] text-ink-900 outline-none focus:border-accent-400";
+  "h-8 w-full rounded-sm border border-rule-strong bg-paper-raised px-2 text-[13px] text-ink-900 outline-none focus:border-accent-400";
 
 function Field({
   label,

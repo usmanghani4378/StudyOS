@@ -36,15 +36,12 @@ export function TargetProgress({
       <div className="text-right">
         <p className="tnum text-ink-800 text-[13px]">
           <span className="text-ink-950 font-medium">{formatDurationMs(studiedMs)}</span>
-          <span className="text-ink-500">
-            {" "}
-            of {formatMinutes(targetMinutes)} target
-          </span>
+          <span className="text-ink-500"> of {formatMinutes(targetMinutes)} target</span>
         </p>
         <div className="mt-1.5 flex items-center justify-end gap-2.5">
           <span aria-hidden className="bg-ink-200 h-[3px] w-40 overflow-hidden rounded-sm">
             <span
-              className={reached ? "bg-success-600 block h-full" : "bg-accent-600 block h-full"}
+              className={reached ? "bg-success-600 block h-full" : "bg-ink-900 block h-full"}
               style={{ width: `${ratio * 100}%` }}
             />
           </span>
@@ -68,7 +65,7 @@ export function TargetProgress({
                   value={draft}
                   onChange={(event) => setDraft(event.target.value)}
                   aria-label="Daily target in minutes"
-                  className="tnum border-ink-300 text-ink-900 focus:border-accent-400 h-8 w-20 rounded-sm border bg-white px-2 text-[13px] outline-none"
+                  className="tnum border-rule-strong text-ink-900 focus:border-accent-400 bg-paper-raised h-8 w-20 rounded-sm border px-2 text-[13px] outline-none"
                 />
                 <span className="text-ink-500 text-xs">minutes</span>
                 <Button

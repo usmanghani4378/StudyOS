@@ -74,7 +74,7 @@ export function AddNodeForm({
   return (
     <div className="py-1">
       <div className="flex items-center gap-2">
-        <span aria-hidden className="border-ink-300 size-1.5 shrink-0 rounded-full border" />
+        <span aria-hidden className="border-rule-strong size-1.5 shrink-0 rounded-full border" />
         <input
           ref={inputRef}
           value={title}
@@ -96,7 +96,7 @@ export function AddNodeForm({
           onBlur={() => {
             if (!title.trim()) close();
           }}
-          className="border-ink-300 text-ink-950 placeholder:text-ink-400 h-7 w-full min-w-0 rounded-sm border bg-white px-2 text-[13px] outline-none disabled:opacity-60"
+          className="border-rule-strong text-ink-950 placeholder:text-ink-400 bg-paper-raised h-7 w-full min-w-0 rounded-sm border px-2 text-[13px] outline-none disabled:opacity-60"
         />
       </div>
       {error && <p className="text-2xs text-danger-700 mt-1.5 pl-[14px]">{error}</p>}

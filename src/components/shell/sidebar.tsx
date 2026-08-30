@@ -36,7 +36,7 @@ export function Sidebar({
   const launcher = useStudyLauncher();
 
   return (
-    <aside className="border-ink-200 bg-ink-25 flex h-dvh w-[248px] shrink-0 flex-col border-r">
+    <aside className="border-rule bg-paper flex h-dvh w-[248px] shrink-0 flex-col border-r">
       {/* Identity */}
       <div className="px-5 pt-5 pb-2">
         <div className="flex items-baseline justify-between">
@@ -67,7 +67,7 @@ export function Sidebar({
           </div>
         ))}
 
-        <div className="border-ink-200 mt-6 border-t pt-4">
+        <div className="border-rule mt-6 border-t pt-4">
           <NavItem
             itemHref={settingsNav.href}
             label={settingsNav.label}
@@ -78,14 +78,14 @@ export function Sidebar({
       </nav>
 
       {/* Study status + quick start */}
-      <div className="border-ink-200 border-t px-3 py-3">
+      <div className="border-rule border-t px-3 py-3">
         {activeSession ? (
           <ActiveChip session={activeSession} />
         ) : (
           <button
             type="button"
             onClick={() => launcher.open()}
-            className="border-accent-700 bg-accent-600 hover:bg-accent-700 flex h-9 w-full items-center justify-center gap-2 rounded-sm border text-[13px] font-medium text-white transition-colors"
+            className="border-ink-900 bg-ink-900 hover:bg-ink-800 text-paper flex h-9 w-full items-center justify-center gap-2 rounded-xs border text-[13px] font-medium transition-colors"
           >
             <Play size={13} aria-hidden />
             Start studying
@@ -157,7 +157,7 @@ function ActiveChip({ session }: { session: ActiveSessionSummary }) {
   return (
     <Link
       href="/focus"
-      className="border-ink-200 hover:bg-ink-50 flex h-9 items-center justify-between gap-2 rounded-sm border bg-white px-2.5 transition-colors"
+      className="border-rule hover:bg-ink-50 bg-paper-raised flex h-9 items-center justify-between gap-2 rounded-sm border px-2.5 transition-colors"
       aria-label={`Active session — ${session.subjectCode ?? "Study"}. Return to Focus Mode.`}
     >
       <span className="flex min-w-0 items-center gap-2">

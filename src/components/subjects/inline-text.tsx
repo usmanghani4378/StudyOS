@@ -88,7 +88,7 @@ export function InlineText({
       }}
       aria-label={label}
       className={cn(
-        "border-accent-400 text-ink-950 w-full min-w-0 rounded-xs border bg-white px-1 py-0.5 outline-none",
+        "border-accent-400 text-ink-950 bg-paper-raised w-full min-w-0 rounded-xs border px-1 py-0.5 outline-none",
         inputClassName ?? className,
       )}
     />

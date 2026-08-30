@@ -68,8 +68,8 @@ export function TasksPanel({
       )}
 
       {completedToday.length > 0 && (
-        <div className="mt-3 border-t border-ink-100 pt-3">
-          <p className="mb-1.5 text-2xs text-ink-400">Completed today</p>
+        <div className="border-ink-100 mt-3 border-t pt-3">
+          <p className="text-2xs text-ink-400 mb-1.5">Completed today</p>
           <ul>
             {completedToday.map((view) => (
               <TaskRow key={view.task.id} view={view} />
@@ -115,7 +115,7 @@ export function TaskRow({ view }: { view: TaskView }) {
           "flex size-4 shrink-0 items-center justify-center rounded-xs border transition-colors",
           complete
             ? "border-success-600 bg-success-600 text-white"
-            : "border-ink-300 hover:border-ink-500 bg-white",
+            : "border-rule-strong hover:border-ink-500 bg-paper-raised",
         )}
       >
         {complete && <Check size={10} aria-hidden />}
@@ -196,7 +196,7 @@ function QuickTaskForm({
   }
 
   return (
-    <div className="border-ink-200 mb-3 rounded-sm border bg-white p-2.5">
+    <div className="border-rule bg-paper-raised mb-3 rounded-sm border p-2.5">
       <input
         value={title}
         autoFocus
@@ -213,14 +213,14 @@ function QuickTaskForm({
             onDone();
           }
         }}
-        className="border-ink-300 text-ink-950 placeholder:text-ink-400 focus:border-accent-400 h-8 w-full rounded-sm border bg-white px-2 text-[13px] outline-none"
+        className="border-rule-strong text-ink-950 placeholder:text-ink-400 focus:border-accent-400 bg-paper-raised h-8 w-full rounded-sm border px-2 text-[13px] outline-none"
       />
       <div className="mt-2 flex items-center gap-2">
         <select
           value={due}
           onChange={(event) => setDue(event.target.value as typeof due)}
           aria-label="Due"
-          className="border-ink-300 text-ink-800 h-7 rounded-sm border bg-white px-1.5 text-xs outline-none"
+          className="border-rule-strong text-ink-800 bg-paper-raised h-7 rounded-sm border px-1.5 text-xs outline-none"
         >
           <option value="today">Due today</option>
           <option value="tomorrow">Due tomorrow</option>
@@ -230,7 +230,7 @@ function QuickTaskForm({
           value={subjectId}
           onChange={(event) => setSubjectId(event.target.value)}
           aria-label="Subject"
-          className="border-ink-300 text-ink-800 h-7 min-w-0 flex-1 rounded-sm border bg-white px-1.5 text-xs outline-none"
+          className="border-rule-strong text-ink-800 bg-paper-raised h-7 min-w-0 flex-1 rounded-sm border px-1.5 text-xs outline-none"
         >
           <option value="">No subject</option>
           {subjects.map((subject) => (

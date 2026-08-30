@@ -37,7 +37,7 @@ function RunningSession({ view }: { view: SessionView }) {
   const isPaused = view.session.status === "paused";
 
   return (
-    <div className="border-ink-200 border-l-accent-600 flex items-center justify-between gap-6 rounded-md border border-l-2 bg-white px-5 py-4">
+    <div className="border-rule border-l-accent-600 bg-paper-raised flex items-center justify-between gap-6 rounded-md border border-l-2 px-5 py-4">
       <div className="min-w-0">
         <p className="text-2xs flex items-center gap-2">
           <span
@@ -102,7 +102,7 @@ function RunningSession({ view }: { view: SessionView }) {
 
 function IdleSession({ nextBlockLabel }: { nextBlockLabel: string | null }) {
   return (
-    <div className="border-ink-200 flex items-center justify-between gap-6 rounded-md border bg-white px-5 py-4">
+    <div className="border-rule bg-paper-raised flex items-center justify-between gap-6 rounded-md border px-5 py-4">
       <div className="min-w-0">
         <p className="text-ink-800 text-[13px]">
           {nextBlockLabel ? (

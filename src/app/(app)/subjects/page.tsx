@@ -22,7 +22,7 @@ export default function SubjectsPage() {
       <PageHeader item={subjectsNav} />
 
       {hasSubjects ? (
-        <div className="border-ink-200 rounded-md border bg-white px-6 py-6">
+        <div className="border-rule bg-paper-raised rounded-md border px-6 py-6">
           <h2 className="text-ink-950 text-sm font-semibold">Select a subject</h2>
           <p className="text-ink-600 mt-1.5 max-w-[52ch] text-[13px] leading-6">
             The workspace opens a subject&apos;s syllabus as a living outline: units, topics, and
@@ -30,7 +30,7 @@ export default function SubjectsPage() {
           </p>
         </div>
       ) : (
-        <div className="border-ink-200 rounded-md border bg-white px-6 py-10">
+        <div className="border-rule bg-paper-raised rounded-md border px-6 py-10">
           <h2 className="text-ink-950 text-sm font-semibold">Start with one subject</h2>
           <ol className="mt-4 space-y-3">
             {[

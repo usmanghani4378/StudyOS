@@ -84,7 +84,7 @@ export default function SettingsPage() {
                 <Row label="Migrations applied" value={String(database.migrationCount)} mono />
                 <Row label="Location" value={database.filePath} mono />
               </dl>
-              <div className="border-ink-200 border-t px-5 py-4">
+              <div className="border-rule border-t px-5 py-4">
                 <p className="text-2xs text-ink-500 mb-3 font-medium tracking-[0.08em] uppercase">
                   Rows by table
                 </p>
