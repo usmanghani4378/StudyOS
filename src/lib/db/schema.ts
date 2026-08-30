@@ -1,0 +1,308 @@
+/**
+ * StudyOS core data model.
+ *
+ * The model maps directly onto the product loop:
+ *   Plan    -> goals, tasks
+ *   Study   -> subjects, topics, study_sessions
+ *   Practice-> practice_attempts
+ *   Review  -> review_state (one row per tracked topic)
+ *   Measure -> derived by querying the tables above (no vanity counters)
+ *
+ * Conventions:
+ *  - IDs are text UUIDs generated in the client layer.
+ *  - Timestamps are epoch milliseconds (`timestamp_ms` mode).
+ *  - Every table carries created_at; mutable tables carry updated_at.
+ *  - Enums are TEXT columns constrained in TypeScript unions (see
+ *    docs/data-model.md for rationale). Integrity beyond FKs is enforced in
+ *    the service layer, where it can be validated with Zod.
+ */
+
+import { relations } from "drizzle-orm";
+import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+
+/* ---- Shared column builders -------------------------------------------- */
+
+function id() {
+  return text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID());
+}
+
+function created() {
+  return integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date());
+}
+
+function updated() {
+  return integer("updated_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date())
+    .$onUpdate(() => new Date());
+}
+
+/* ---- Type unions (documented in docs/data-model.md) --------------------- */
+
+export type SubjectStatus = "active" | "archived";
+/** Fixed palette keys, not free hex values — see docs/design-system.md. */
+export type SubjectAccent = "slate" | "blue" | "green" | "plum" | "rust";
+
+export type TaskKind = "study" | "practice" | "review" | "admin";
+export type TaskStatus = "planned" | "active" | "done" | "dropped";
+export type TaskPriority = "low" | "normal" | "high";
+
+export type GoalStatus = "active" | "achieved" | "retired";
+
+export type ReviewStage = "new" | "learning" | "review" | "lapsed";
+
+/* ---- Tables -------------------------------------------------------------- */
+
+/**
+ * A subject being studied in the current semester (e.g. "MATH-201 Linear
+ * Algebra"). The curriculum root; everything measurable hangs off it.
+ */
+export const subjects = sqliteTable(
+  "subjects",
+  {
+    id: id(),
+    /** Short canonical code, e.g. "MATH-201". Unique, uppercase on write. */
+    code: text("code").notNull(),
+    title: text("title").notNull(),
+    accent: text("accent").$type<SubjectAccent>().notNull().default("slate"),
+    status: text("status").$type<SubjectStatus>().notNull().default("active"),
+    /** Free-text syllabus note (exam board, paper code, weightings). */
+    notes: text("notes"),
+    createdAt: created(),
+    updatedAt: updated(),
+  },
+  (table) => [uniqueIndex("subjects_code_unique").on(table.code)],
+);
+
+/**
+ * A topic (or subtopic, via parentId) within a subject. The unit of
+ * mastery: practice, review, and measurement all resolve to topics.
+ */
+export const topics = sqliteTable(
+  "topics",
+  {
+    id: id(),
+    subjectId: text("subject_id")
+      .notNull()
+      .references(() => subjects.id, { onDelete: "cascade" }),
+    /** Self reference for subtopics; null for top-level topics. */
+    parentId: text("parent_id"),
+    title: text("title").notNull(),
+    /** Syllabus reference, e.g. "§3.2 Eigenvalues". */
+    syllabusRef: text("syllabus_ref"),
+    /** Manual ordering within the parent; lower comes first. */
+    position: integer("position").notNull().default(0),
+    createdAt: created(),
+    updatedAt: updated(),
+  },
+  (table) => [
+    index("topics_subject_idx").on(table.subjectId),
+    index("topics_parent_idx").on(table.parentId),
+  ],
+);
+
+/**
+ * A unit of planned work. Tasks are the planning currency; sessions and
+ * attempts record what was actually done against them.
+ */
+export const tasks = sqliteTable(
+  "tasks",
+  {
+    id: id(),
+    title: text("title").notNull(),
+    notes: text("notes"),
+    subjectId: text("subject_id").references(() => subjects.id, {
+      onDelete: "set null",
+    }),
+    topicId: text("topic_id").references(() => topics.id, {
+      onDelete: "set null",
+    }),
+    kind: text("kind").$type<TaskKind>().notNull().default("study"),
+    status: text("status").$type<TaskStatus>().notNull().default("planned"),
+    priority: text("priority").$type<TaskPriority>().notNull().default("normal"),
+    dueAt: integer("due_at", { mode: "timestamp_ms" }),
+    completedAt: integer("completed_at", { mode: "timestamp_ms" }),
+    createdAt: created(),
+    updatedAt: updated(),
+  },
+  (table) => [
+    index("tasks_status_idx").on(table.status),
+    index("tasks_due_idx").on(table.dueAt),
+    index("tasks_subject_idx").on(table.subjectId),
+  ],
+);
+
+/**
+ * A recorded study session: the "Study" in the loop. Ended sessions carry
+ * the truth about time spent; open-ended sessions have endedAt null.
+ */
+export const studySessions = sqliteTable(
+  "study_sessions",
+  {
+    id: id(),
+    subjectId: text("subject_id").references(() => subjects.id, {
+      onDelete: "set null",
+    }),
+    topicId: text("topic_id").references(() => topics.id, {
+      onDelete: "set null",
+    }),
+    taskId: text("task_id").references(() => tasks.id, {
+      onDelete: "set null",
+    }),
+    startedAt: integer("started_at", { mode: "timestamp_ms" }).notNull(),
+    endedAt: integer("ended_at", { mode: "timestamp_ms" }),
+    /** Planned length in minutes, if the session was planned. */
+    plannedMinutes: integer("planned_minutes"),
+    note: text("note"),
+    createdAt: created(),
+  },
+  (table) => [
+    index("study_sessions_started_idx").on(table.startedAt),
+    index("study_sessions_subject_idx").on(table.subjectId),
+  ],
+);
+
+/**
+ * Spaced-repetition state for one topic. Exactly one row per tracked topic.
+ * Scheduling fields follow a simplified SM-2 (see docs/data-model.md);
+ * ease is a multiplier, intervalDays grows on success.
+ */
+export const reviewState = sqliteTable(
+  "review_state",
+  {
+    id: id(),
+    topicId: text("topic_id")
+      .notNull()
+      .references(() => topics.id, { onDelete: "cascade" }),
+    stage: text("stage").$type<ReviewStage>().notNull().default("new"),
+    ease: real("ease").notNull().default(2.5),
+    intervalDays: real("interval_days").notNull().default(0),
+    repetitions: integer("repetitions").notNull().default(0),
+    lapses: integer("lapses").notNull().default(0),
+    dueAt: integer("due_at", { mode: "timestamp_ms" }),
+    lastReviewedAt: integer("last_reviewed_at", { mode: "timestamp_ms" }),
+    createdAt: created(),
+    updatedAt: updated(),
+  },
+  (table) => [
+    uniqueIndex("review_state_topic_unique").on(table.topicId),
+    index("review_state_due_idx").on(table.dueAt),
+  ],
+);
+
+/**
+ * One scored practice attempt (a set, a paper, or a timed block) against a
+ * subject and optionally a topic. Individual question items are Phase 4
+ * scope; the aggregate lands here first.
+ */
+export const practiceAttempts = sqliteTable(
+  "practice_attempts",
+  {
+    id: id(),
+    subjectId: text("subject_id").references(() => subjects.id, {
+      onDelete: "set null",
+    }),
+    topicId: text("topic_id").references(() => topics.id, {
+      onDelete: "set null",
+    }),
+    /** Where this came from, e.g. "Past paper — June 2023". */
+    source: text("source"),
+    totalItems: integer("total_items").notNull(),
+    correctItems: integer("correct_items").notNull(),
+    durationSeconds: integer("duration_seconds"),
+    takenAt: integer("taken_at", { mode: "timestamp_ms" }).notNull(),
+    notes: text("notes"),
+    createdAt: created(),
+  },
+  (table) => [
+    index("practice_attempts_taken_idx").on(table.takenAt),
+    index("practice_attempts_subject_idx").on(table.subjectId),
+  ],
+);
+
+/**
+ * A goal with a deadline — the "am I on track?" anchor. Metrics attach to
+ * goals in a later phase; the core shape lands now.
+ */
+export const goals = sqliteTable(
+  "goals",
+  {
+    id: id(),
+    title: text("title").notNull(),
+    description: text("description"),
+    targetDate: integer("target_date", { mode: "timestamp_ms" }),
+    status: text("status").$type<GoalStatus>().notNull().default("active"),
+    createdAt: created(),
+    updatedAt: updated(),
+  },
+  (table) => [index("goals_status_idx").on(table.status)],
+);
+
+/* ---- Relations (for Drizzle's relational query API) ---------------------- */
+
+export const subjectsRelations = relations(subjects, ({ many }) => ({
+  topics: many(topics),
+}));
+
+export const topicsRelations = relations(topics, ({ one }) => ({
+  subject: one(subjects, {
+    fields: [topics.subjectId],
+    references: [subjects.id],
+  }),
+  reviewState: one(reviewState, {
+    fields: [topics.id],
+    references: [reviewState.topicId],
+  }),
+}));
+
+export const tasksRelations = relations(tasks, ({ one }) => ({
+  subject: one(subjects, {
+    fields: [tasks.subjectId],
+    references: [subjects.id],
+  }),
+  topic: one(topics, { fields: [tasks.topicId], references: [topics.id] }),
+}));
+
+export const studySessionsRelations = relations(studySessions, ({ one }) => ({
+  subject: one(subjects, {
+    fields: [studySessions.subjectId],
+    references: [subjects.id],
+  }),
+  topic: one(topics, {
+    fields: [studySessions.topicId],
+    references: [topics.id],
+  }),
+  task: one(tasks, { fields: [studySessions.taskId], references: [tasks.id] }),
+}));
+
+export const reviewStateRelations = relations(reviewState, ({ one }) => ({
+  topic: one(topics, {
+    fields: [reviewState.topicId],
+    references: [topics.id],
+  }),
+}));
+
+export const practiceAttemptsRelations = relations(practiceAttempts, ({ one }) => ({
+  subject: one(subjects, {
+    fields: [practiceAttempts.subjectId],
+    references: [subjects.id],
+  }),
+  topic: one(topics, {
+    fields: [practiceAttempts.topicId],
+    references: [topics.id],
+  }),
+}));
+
+/* ---- Inferred types ------------------------------------------------------ */
+
+export type Subject = typeof subjects.$inferSelect;
+export type Topic = typeof topics.$inferSelect;
+export type Task = typeof tasks.$inferSelect;
+export type StudySession = typeof studySessions.$inferSelect;
+export type ReviewState = typeof reviewState.$inferSelect;
+export type PracticeAttempt = typeof practiceAttempts.$inferSelect;
+export type Goal = typeof goals.$inferSelect;

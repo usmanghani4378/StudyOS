@@ -1,0 +1,133 @@
+# Decision log
+
+Architecture Decision Records, newest last. Each entry: context → decision
+→ consequences. A decision may be revisited, but only with a new entry that
+supersedes the old one — never by silently diverging.
+
+---
+
+## ADR-001 — Next.js App Router as the application framework
+
+**Context.** Desktop-first local tool; needs routing, nested layouts,
+server-side data access, and a first-class TypeScript story. The repo began
+empty (initial commit contained only a README), so the stack was chosen
+deliberately rather than inherited.
+
+**Decision.** Next.js 15 with the App Router and React 19 server
+components as the default rendering mode.
+
+**Consequences.** File-system routing maps cleanly onto the product's
+areas; server components read SQLite directly with no API hop. In return we
+accept the framework's build-time complexity. Dev server runs webpack (not
+Turbopack) for native-module (`better-sqlite3`) stability.
+
+## ADR-002 — Tailwind CSS v4 with CSS-first tokens as the only styling system
+
+**Context.** The product's personality depends on strict visual discipline.
+Any path that permits ad-hoc values will eventually produce them.
+
+**Decision.** One styling system: Tailwind v4 with every color, type step,
+radius, and shadow defined as `@theme` tokens in `globals.css`. Raw hex or
+ad-hoc shadows in components are forbidden by convention and review. No
+component library, no CSS-in-JS, no CSS modules.
+
+**Consequences.** The token file is the design system's single source of
+truth and the first place a reviewer looks. Adding a value means adding a
+token, which forces the "is this necessary" conversation. Dark theming, if
+added later, layers a theme class over the same tokens.
+
+## ADR-003 — Local-first SQLite; no backend, no accounts, no network
+
+**Context.** Students' study data is personal; the product must work
+offline (exams, libraries, flights); "operating system" implies it holds
+real data, not a preview of it.
+
+**Decision.** All data lives in one SQLite file (`data/studyos.db`,
+gitignored), accessed through better-sqlite3 and Drizzle ORM. WAL
+journaling; foreign keys on. No server beyond Next.js itself; no auth; no
+telemetry; fonts self-hosted from npm.
+
+**Consequences.** Zero setup, zero services, fully offline, trivially
+backed up (copy one file). Multi-device sync is out of scope; any future
+sync must be explicit export/import first. Cloud-shaped features require a
+superseding ADR.
+
+## ADR-004 — Drizzle migrations applied lazily at first connection
+
+**Context.** A local app cannot rely on a deployment pipeline running
+`migrate` before startup; a forgotten step means a broken app for the
+person it exists for.
+
+**Decision.** `getDb()` runs pending migrations exactly once per process,
+lazily, at first use. Migrations are still generated, reviewed, and
+committed (`drizzle/*.sql`).
+
+**Consequences.** The app is always consistent with its committed schema.
+Destructive migrations will surface on app start rather than deploy — so
+migration review discipline (and future data-preserving rewrites) matters
+more than in a deployed service. This is the right tradeoff for one local
+user.
+
+## ADR-005 — Self-hosted variable fonts from npm
+
+**Context.** `next/font/google` downloads at build time and failed in this
+environment (network blocked to fonts.googleapis.com); more importantly, a
+local-first app should not have a hidden font CDN dependency.
+
+**Decision.** `@fontsource-variable/inter` and
+`@fontsource-variable/jetbrains-mono`, imported once in the root layout.
+
+**Consequences.** Builds and runs fully offline; typography is guaranteed
+identical everywhere. Font upgrades are npm upgrades, visible in the
+lockfile.
+
+## ADR-006 — Author UI primitives in-repo; no shadcn/MUI/Ant
+
+**Context.** The product must not inherit a template's defaults; the ban
+list (glassmorphism, big radii, badge spray) is precisely what component
+kits encourage.
+
+**Decision.** Primitives (`Panel`, later `Button`, `Field`, `Dialog`...) are
+authored in `src/components/ui/` against the token set, starting with the
+minimum needed and growing only on demand.
+
+**Consequences.** Slightly more upfront work per primitive; in exchange,
+every pixel is intentional and the bundle stays small. Radix-style
+headless primitives may be adopted for accessibility-critical behavior
+(dialogs, comboboxes) *without* their styling — a future ADR if used.
+
+## ADR-007 — TypeScript 5.9 over 6.x
+
+**Context.** TypeScript 6 introduced stricter side-effect-import checking
+(TS2882) that Next 15.5's generated type declarations do not satisfy yet;
+`next build` failed on `import "./globals.css"`.
+
+**Decision.** Pin `typescript@~5.9.0` until Next's type plugin supports
+TS 6. Re-evaluate on the next major Next upgrade.
+
+**Consequences.** None functional; the pin is recorded in `package.json`
+and revisited deliberately, not accidentally.
+
+## ADR-008 — `force-dynamic` across the application segment
+
+**Context.** A measurement tool must never show a stale number. Every page
+eventually reads live local data; request cost is microseconds.
+
+**Decision.** `export const dynamic = "force-dynamic"` in the `(app)`
+layout; no partial prerendering.
+
+**Consequences.** Every route is server-rendered per request — irrelevant
+locally, and it keeps reasoning simple: what you see is what the file says.
+
+## ADR-009 — Navigation as data; pages own their headers
+
+**Context.** The IA (Study / Practice & review / Measure) *is* an
+architectural decision and shouldn't be duplicated across shell and pages.
+
+**Decision.** `src/lib/navigation.ts` is the single source: sections,
+items, icons, and each area's one-sentence purpose. Pages declare
+`<PageHeader item={xNav} />`. No global top bar — chrome stays minimal and
+each route states its own intent.
+
+**Consequences.** Adding an area touches one file plus a route folder, and
+descriptions stay consistent between the sidebar, headers, and docs.
