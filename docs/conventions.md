@@ -10,6 +10,7 @@ code or fix the document — never let them drift.
 | ------------------- | ---------------------------------------- |
 | `npm run dev`       | Dev server                               |
 | `npm run build`     | Production build (runs type + lint gate) |
+| `npm run build:check` | Verification build into `.next-check` (safe while `dev` runs) |
 | `npm run typecheck` | `tsc --noEmit`                           |
 | `npm run lint`      | ESLint across the repo                   |
 | `npm run format`    | Prettier write                           |
@@ -17,6 +18,14 @@ code or fix the document — never let them drift.
 | `npm run db:studio` | Drizzle Studio (inspect local data)      |
 
 Run `typecheck` and `lint` before committing. Both are part of `build`.
+
+**Never run `npm run build` while `npm run dev` is serving.** A production
+build writes into the same `.next` directory the dev server is using and
+corrupts its chunk manifests (surfacing as `Cannot find module './NNN.js'`
+from `webpack-runtime.js`). To verify a production build while the dev
+server is running, use `npm run build:check`, which isolates its output in
+`.next-check`. If a dev server ever does get corrupted, stop it, delete
+`.next`, and restart — no source files are affected.
 
 ## TypeScript
 
