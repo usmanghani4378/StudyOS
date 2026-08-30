@@ -548,6 +548,34 @@ export function readDayBlocks(day: Date): BlockView[] {
     .map(toBlockView);
 }
 
+/** Completed-study milliseconds per local day for one week (Monday-first). */
+export function readWeekDailyMs(weekOf: Date): number[] {
+  const { db } = getDb();
+  const monday = startOfWeek(weekOf);
+  const rows = db
+    .select()
+    .from(studySessions)
+    .where(
+      and(
+        eq(studySessions.status, "completed"),
+        gte(studySessions.startedAt, monday),
+        lt(studySessions.startedAt, addDays(monday, 7)),
+      ),
+    )
+    .all();
+  const totals = Array.from({ length: 7 }, () => 0);
+  for (const session of rows) {
+    if (!session.startedAt) continue;
+    const offset = Math.floor(
+      (startOfDay(session.startedAt).getTime() - monday.getTime()) / 86_400_000,
+    );
+    if (offset >= 0 && offset < 7) {
+      totals[offset] = (totals[offset] ?? 0) + elapsedMsOf(session);
+    }
+  }
+  return totals;
+}
+
 /** Planned minutes per day for a week (Monday-first), for the week strip. */
 export function readWeekPlannedMinutes(weekOf: Date): number[] {
   const { db } = getDb();

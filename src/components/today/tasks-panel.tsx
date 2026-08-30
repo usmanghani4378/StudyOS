@@ -5,7 +5,7 @@ import { Check, Play } from "lucide-react";
 
 import { createTaskAction, setTaskDoneAction } from "@/lib/actions/study";
 import { readStartOptionsAction } from "@/lib/actions/study";
-import { Button, IconButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import type { TaskView } from "@/lib/services/tasks";
 import { formatShortDate } from "@/lib/dates";
 import { useAction } from "@/lib/use-action";
@@ -13,9 +13,10 @@ import { useStudyLauncher } from "@/components/study/study-launcher";
 import { cn } from "@/lib/utils";
 
 /**
- * Today's tasks: what is due (and overdue, flagged quietly), quick capture,
- * and the two actions a task row exists for — Start (into the session
- * engine, prefilled) and Complete.
+ * Tasks as a structured working list: section label, hairline rows,
+ * metadata under the title, and the two acts a row exists for — Complete
+ * (the checkbox) and Start (into the session engine, prefilled). Completed
+ * tasks stay visible as evidence, subordinate.
  */
 export function TasksPanel({
   due,
@@ -38,14 +39,16 @@ export function TasksPanel({
     setAdding(true);
   }
 
+  const empty = due.length === 0 && undated.length === 0 && completedToday.length === 0 && !adding;
+
   return (
-    <section>
-      <div className="mb-3 flex items-baseline justify-between">
-        <h2 className="text-2xs text-ink-500 font-medium tracking-[0.08em] uppercase">Tasks</h2>
+    <section className="section-rule pt-5">
+      <div className="mb-1 flex items-baseline justify-between gap-4">
+        <h2 className="section-label">Tasks</h2>
         <button
           type="button"
           onClick={openAdd}
-          className="text-2xs text-ink-500 decoration-ink-300 hover:text-ink-800 underline underline-offset-4"
+          className="text-ink-500 decoration-ink-300 hover:text-ink-800 text-xs underline underline-offset-4"
         >
           Add task
         </button>
@@ -53,7 +56,7 @@ export function TasksPanel({
 
       {adding && <QuickTaskForm subjects={subjects ?? []} onDone={() => setAdding(false)} />}
 
-      {due.length === 0 && undated.length === 0 && completedToday.length === 0 && !adding && (
+      {empty && (
         <p className="text-ink-500 text-[13px] leading-6">
           No open tasks. Anything worth doing can wait for the planner.
         </p>
@@ -67,22 +70,22 @@ export function TasksPanel({
         </ul>
       )}
 
-      {completedToday.length > 0 && (
-        <div className="border-ink-100 mt-3 border-t pt-3">
-          <p className="text-2xs text-ink-400 mb-1.5">Completed today</p>
+      {undated.length > 0 && (
+        <div className="border-rule mt-2 border-t pt-2">
+          <p className="text-2xs text-ink-400 mb-0.5">No date</p>
           <ul>
-            {completedToday.map((view) => (
+            {undated.map((view) => (
               <TaskRow key={view.task.id} view={view} />
             ))}
           </ul>
         </div>
       )}
 
-      {undated.length > 0 && (
-        <div className="border-ink-100 mt-3 border-t pt-3">
-          <p className="text-2xs text-ink-400 mb-1.5">No date</p>
+      {completedToday.length > 0 && (
+        <div className="border-rule mt-2 border-t pt-2">
+          <p className="text-2xs text-ink-400 mb-0.5">Completed today</p>
           <ul>
-            {undated.map((view) => (
+            {completedToday.map((view) => (
               <TaskRow key={view.task.id} view={view} />
             ))}
           </ul>
@@ -105,7 +108,7 @@ export function TaskRow({ view }: { view: TaskView }) {
   }
 
   return (
-    <li className="group border-ink-100 flex items-center gap-2.5 border-b py-2 last:border-b-0">
+    <li className="group border-rule flex items-center gap-3 border-b py-2 last:border-b-0">
       <button
         type="button"
         onClick={() => void toggle()}
@@ -124,18 +127,17 @@ export function TaskRow({ view }: { view: TaskView }) {
       <div className="min-w-0 flex-1">
         <p
           className={cn(
-            "text-ink-900 truncate text-[13px]",
+            "text-ink-900 truncate text-[13px] transition-colors",
             complete && "text-ink-400 line-through",
           )}
         >
           {view.task.title}
         </p>
-        <p className="tnum text-2xs text-ink-500 mt-0.5">
-          {view.subject && <span className="font-mono uppercase">{view.subject.code}</span>}
+        <p className="num text-2xs text-ink-500 mt-0.5">
+          {view.subject && <span className="tracking-wide uppercase">{view.subject.code}</span>}
           {view.task.dueAt && (
-            <span className={cn(view.overdue && "text-danger-700")}>
-              {view.subject ? " · " : ""}
-              {view.overdue ? "Overdue — " : "Due "}
+            <span className={cn(view.subject && "ml-2", view.overdue && "text-danger-700")}>
+              {view.overdue ? "overdue — " : "due "}
               {formatShortDate(view.task.dueAt)}
             </span>
           )}
@@ -143,20 +145,19 @@ export function TaskRow({ view }: { view: TaskView }) {
       </div>
 
       {!complete && (
-        <div className="shrink-0 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
-          <IconButton
-            label={`Start studying for: ${view.task.title}`}
-            onClick={() =>
-              launcher.open({
-                subjectId: view.task.subjectId ?? undefined,
-                topicId: view.task.topicId ?? undefined,
-                taskId: view.task.id,
-              })
-            }
-          >
-            <Play size={12} aria-hidden />
-          </IconButton>
-        </div>
+        <button
+          type="button"
+          onClick={() =>
+            launcher.open({
+              subjectId: view.task.subjectId ?? undefined,
+              topicId: view.task.topicId ?? undefined,
+              taskId: view.task.id,
+            })
+          }
+          className="text-ink-400 hover:text-ink-900 group-hover:text-ink-600 flex h-6 shrink-0 items-center gap-1 rounded-xs px-1 text-xs transition-colors"
+        >
+          <Play size={11} aria-hidden /> Start
+        </button>
       )}
     </li>
   );
@@ -196,7 +197,7 @@ function QuickTaskForm({
   }
 
   return (
-    <div className="border-rule bg-paper-raised mb-3 rounded-sm border p-2.5">
+    <div className="border-rule bg-paper-raised mt-2 mb-2 rounded-xs border p-2.5">
       <input
         value={title}
         autoFocus
@@ -213,14 +214,14 @@ function QuickTaskForm({
             onDone();
           }
         }}
-        className="border-rule-strong text-ink-950 placeholder:text-ink-400 focus:border-accent-400 bg-paper-raised h-8 w-full rounded-sm border px-2 text-[13px] outline-none"
+        className="border-rule-strong text-ink-950 placeholder:text-ink-400 focus:border-accent-400 bg-paper-raised h-8 w-full rounded-xs border px-2 text-[13px] outline-none"
       />
       <div className="mt-2 flex items-center gap-2">
         <select
           value={due}
           onChange={(event) => setDue(event.target.value as typeof due)}
           aria-label="Due"
-          className="border-rule-strong text-ink-800 bg-paper-raised h-7 rounded-sm border px-1.5 text-xs outline-none"
+          className="border-rule-strong text-ink-800 bg-paper-raised h-7 rounded-xs border px-1.5 text-xs outline-none"
         >
           <option value="today">Due today</option>
           <option value="tomorrow">Due tomorrow</option>
@@ -230,7 +231,7 @@ function QuickTaskForm({
           value={subjectId}
           onChange={(event) => setSubjectId(event.target.value)}
           aria-label="Subject"
-          className="border-rule-strong text-ink-800 bg-paper-raised h-7 min-w-0 flex-1 rounded-sm border px-1.5 text-xs outline-none"
+          className="border-rule-strong text-ink-800 bg-paper-raised h-7 min-w-0 flex-1 rounded-xs border px-1.5 text-xs outline-none"
         >
           <option value="">No subject</option>
           {subjects.map((subject) => (
@@ -246,7 +247,11 @@ function QuickTaskForm({
           Add
         </Button>
       </div>
-      {create.error && <p className="text-2xs text-danger-700 mt-1.5">{create.error}</p>}
+      {create.error && (
+        <p className="text-2xs text-danger-700 mt-1.5" role="alert">
+          {create.error}
+        </p>
+      )}
     </div>
   );
 }
