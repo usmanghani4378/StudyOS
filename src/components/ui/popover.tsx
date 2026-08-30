@@ -26,7 +26,7 @@ export function PopoverContent({
         align={align}
         sideOffset={6}
         className={
-          "border-rule shadow-overlay animate-overlay-in bg-paper-raised z-50 min-w-[180px] rounded-md border p-1 " +
+          "border-rule-strong animate-overlay-in bg-paper-raised z-50 min-w-[180px] rounded-md border p-1 " +
           (className ?? "")
         }
       >

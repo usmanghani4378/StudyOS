@@ -397,3 +397,36 @@ and the remaining deferrals across all screens.
 **Consequences.** The dead `Panel`/`PanelHeader` aliases missed in the
 R6 commit are deleted (zero consumers). No business, schema, or service
 changes anywhere in R7.
+
+## ADR-021 — Neominimalist dark mandate (supersedes the Academic Ledger surface style)
+
+**Context.** The user formally overturned the light "Academic Ledger"
+constraints (R1, ADR-016) and mandated a 2026 "Neominimalist" system:
+deep-charcoal canvas, flat fills, 1px borders, a single electric-blue
+accent, Geist typography — with a hard ban on gradients, all shadows,
+emojis, and template layouts.
+
+**Decision.**
+
+- The token architecture is unchanged — only token *values* moved:
+  `paper` #0A0A0B, new `paper-deep` #0D0D0F (shell chrome),
+  `paper-raised` #141417, `rule` #242429 / `rule-strong` #3A3A42, the
+  ink scale inverted (ink-900 is now near-white text and primary fills),
+  accent retuned to electric blue with 700/800 as bright link-text
+  stops, semantic 600/700 brightened for dark ground, subject accents
+  lifted. One `@theme` block flipped the entire app — the payoff of R1.
+- Zero shadows is absolute: the `shadow-overlay` token is deleted;
+  overlays (dialog/drawer/popover) elevate by `rule-strong` borders and
+  fill contrast.
+- Typography: Inter/JetBrains Mono replaced by **Geist Sans + Geist Mono**
+  (self-hosted via the `geist` package; no network fonts).
+- Composition, vocabulary (Section/Module/DataTable), motion budget
+  (ADR-020), and all business logic are untouched.
+- Later phases of the mandate (FullCalendar planner, motion progress
+  ring, opt-in WebAudio chime, Gemini streaming route) are tracked as
+  separate increments; each gets its own review before implementation.
+
+**Consequences.** Screens inherit the dark theme through semantic tokens
+without per-screen rewrites. ARIA hardening continues (Focus pause now
+declares `aria-keyshortcuts="Space"`). The light theme is recoverable
+from git history (8ff67f6) if ever wanted again.

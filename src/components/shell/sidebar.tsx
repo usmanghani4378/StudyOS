@@ -41,7 +41,7 @@ export function Sidebar({
   const pathname = usePathname();
 
   return (
-    <aside className="border-rule bg-paper flex h-dvh w-16 shrink-0 flex-col border-r lg:w-[248px]">
+    <aside className="border-rule bg-paper-deep flex h-dvh w-16 shrink-0 flex-col border-r lg:w-[248px]">
       {/* Identity */}
       <div className="hidden px-5 pt-5 pb-1 lg:block">
         <div className="flex items-baseline justify-between">

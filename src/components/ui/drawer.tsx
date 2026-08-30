@@ -28,7 +28,7 @@ export function DrawerContent({
   return (
     <RadixDialog.Portal>
       <RadixDialog.Overlay className="bg-ink-950/20 animate-fade-in fixed inset-0 z-40" />
-      <RadixDialog.Content className="border-rule shadow-overlay animate-drawer-in bg-paper-raised fixed inset-y-0 right-0 z-50 flex w-[400px] max-w-[calc(100vw-48px)] flex-col overflow-y-auto border-l">
+      <RadixDialog.Content className="border-rule-strong animate-drawer-in bg-paper-raised fixed inset-y-0 right-0 z-50 flex w-[400px] max-w-[calc(100vw-48px)] flex-col overflow-y-auto border-l">
         <div className="border-rule flex items-start justify-between gap-4 border-b px-6 pt-5 pb-4">
           <div className="min-w-0">
             {kicker && <p className="section-label mb-1 truncate">{kicker}</p>}
