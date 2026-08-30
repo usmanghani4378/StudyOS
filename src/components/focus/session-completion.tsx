@@ -51,15 +51,16 @@ export function SessionCompletion({
   return (
     <div className="animate-fade-in flex flex-1 flex-col items-center justify-center overflow-y-auto px-8 py-10">
       <div className="w-full max-w-[520px]">
-        <p className="text-2xs text-ink-500 text-center font-mono tracking-[0.12em] uppercase">
-          Session complete
-        </p>
-        <p className="tnum text-ink-950 mt-3 text-center font-mono text-[40px] leading-none font-light tracking-tight">
+        <p className="section-label text-center">Session complete</p>
+        <p className="num text-ink-950 mt-3 text-center text-[40px] leading-none font-light tracking-tight">
           {formatDurationMs(elapsedMs)}
+          <span className="text-ink-500 mt-2 block text-xs">studied</span>
         </p>
-        <p className="text-ink-600 mt-2 text-center text-[13px]">
-          {view.subject?.code ?? "Study"}
-          {view.topic ? ` · ${view.topic.title}` : ""}
+        <p className="text-ink-600 mt-3 text-center text-[13px]">
+          <span className="num text-ink-800 text-xs tracking-wide">
+            {view.subject?.code ?? "Study"}
+          </span>
+          {view.topic && <span> · {view.topic.title}</span>}
         </p>
 
         <div className="mt-8 space-y-5">
@@ -93,7 +94,7 @@ export function SessionCompletion({
                     aria-pressed={difficulty === level}
                     onClick={() => setDifficulty(level)}
                     className={cn(
-                      "h-8 flex-1 rounded-sm border text-xs capitalize transition-colors",
+                      "h-8 flex-1 rounded-xs border text-xs capitalize transition-colors",
                       difficulty === level
                         ? "border-accent-600 bg-accent-50 text-accent-800 font-medium"
                         : "border-rule-strong text-ink-700 hover:bg-ink-50 bg-paper-raised",
@@ -113,7 +114,7 @@ export function SessionCompletion({
                     aria-pressed={needsRevision === value}
                     onClick={() => setNeedsRevision(value)}
                     className={cn(
-                      "h-8 flex-1 rounded-sm border text-xs transition-colors",
+                      "h-8 flex-1 rounded-xs border text-xs transition-colors",
                       needsRevision === value
                         ? "border-accent-600 bg-accent-50 text-accent-800 font-medium"
                         : "border-rule-strong text-ink-700 hover:bg-ink-50 bg-paper-raised",
@@ -140,7 +141,7 @@ export function SessionCompletion({
           )}
 
           {view.task && (
-            <label className="border-rule bg-paper-raised flex cursor-pointer items-center gap-2.5 rounded-sm border px-3 py-2.5">
+            <label className="border-rule bg-paper-raised flex cursor-pointer items-center gap-2.5 rounded-xs border px-3 py-2.5">
               <input
                 type="checkbox"
                 checked={completeTask}
@@ -184,7 +185,7 @@ export function SessionCompletion({
 }
 
 const textInput =
-  "w-full resize-y rounded-sm border border-rule-strong bg-paper-raised px-2.5 py-1.5 text-[13px] leading-6 text-ink-900 outline-none placeholder:text-ink-400 focus:border-accent-400";
+  "w-full resize-y rounded-xs border border-rule-strong bg-paper-raised px-2.5 py-1.5 text-[13px] leading-6 text-ink-900 outline-none placeholder:text-ink-400 focus:border-accent-400";
 
 function Field({
   label,
@@ -198,9 +199,7 @@ function Field({
   return (
     <div>
       <div className="mb-1.5 flex items-baseline justify-between gap-3">
-        <span className="text-2xs text-ink-600 font-medium tracking-[0.08em] uppercase">
-          {label}
-        </span>
+        <span className="section-label">{label}</span>
         {hint && <span className="text-2xs text-ink-400">{hint}</span>}
       </div>
       {children}
@@ -219,7 +218,7 @@ function Scale({ value, onChange }: { value: number | null; onChange: (next: num
           aria-pressed={value === score}
           onClick={() => onChange(score)}
           className={cn(
-            "tnum h-8 flex-1 rounded-sm border text-xs transition-colors",
+            "num h-8 flex-1 rounded-xs border text-xs transition-colors",
             value === score
               ? "border-accent-600 bg-accent-50 text-accent-800 font-medium"
               : "border-rule-strong text-ink-700 hover:bg-ink-50 bg-paper-raised",

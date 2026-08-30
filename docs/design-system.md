@@ -68,8 +68,9 @@ is brighter than the canvas and edged with `rule`, not because it floats.
 `accent-600` (`#3A5C8E`) marks: links, the active nav marker and icon,
 text selection (`accent-100` ground), and the focus ring. It is **not** an
 interactive default and **not** a measurement color — progress fills are
-ink. (One sanctioned exception, added in R3: the Focus screen's single
-filled-blue control.)
+ink. One sanctioned exception, in place since R3: Focus Mode's Finish
+button (`Button variant="accent"`) is the product's single filled-blue
+control.
 
 ### Color — semantic (state only)
 
@@ -139,6 +140,7 @@ every screen has migrated; do not use them in new code.
 | `secondary` | paper-raised, rule border                | The everyday control                   |
 | `ghost`     | text-only, hover ink-100 ground          | Tertiary actions in dense rows         |
 | `danger`    | danger-600 filled                        | Destructive; always confirmed          |
+| `accent`    | accent-600 filled                        | Focus's Finish only — nowhere else     |
 | `IconButton`| quiet icon square, mandatory `label`     | Named utility actions                  |
 
 Hierarchy rules: one ink-filled primary per region (sidebar quick-start

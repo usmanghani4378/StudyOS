@@ -3,7 +3,7 @@ import { LoaderCircle } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-type Variant = "primary" | "secondary" | "ghost" | "danger";
+type Variant = "primary" | "secondary" | "ghost" | "danger" | "accent";
 type Size = "sm" | "xs";
 
 /**
@@ -13,8 +13,9 @@ type Size = "sm" | "xs";
  *   secondary  paper-raised with a rule border — the everyday control
  *   ghost      text-only — tertiary actions inside dense rows
  *   danger     semantic red — destructive actions, always confirmed
+ *   accent     the single sanctioned filled-blue control: Focus's Finish.
+ *              Nowhere else — blue marks links/active/selection, not buttons.
  *
- * Blue is NOT a button color: it marks links, active state, and selection.
  * Radius 2px; hover changes color only — nothing scales or lifts.
  */
 const variants: Record<Variant, string> = {
@@ -24,6 +25,7 @@ const variants: Record<Variant, string> = {
   ghost:
     "border border-transparent text-ink-600 hover:bg-ink-100 hover:text-ink-900 disabled:text-ink-400",
   danger: "border border-danger-700 bg-danger-600 text-white hover:bg-danger-700",
+  accent: "border border-accent-700 bg-accent-600 text-white hover:bg-accent-700",
 };
 
 const sizes: Record<Size, string> = {
