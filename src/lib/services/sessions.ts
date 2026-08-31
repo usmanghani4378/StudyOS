@@ -576,36 +576,22 @@ export function readWeekDailyMs(weekOf: Date): number[] {
   return totals;
 }
 
-/** Planned minutes per day for a week (Monday-first), for the week strip. */
-export function readWeekPlannedMinutes(weekOf: Date): number[] {
-  const { db } = getDb();
-  const rows = db
-    .select({
-      scheduledAt: studySessions.scheduledAt,
-      plannedMinutes: studySessions.plannedMinutes,
-    })
-    .from(studySessions)
+/** Blocks (any status) whose schedule falls in [start, end) — calendar reads. */
+export function readBlocksInRange(start: Date, end: Date): BlockView[] {
+  return baseQuery()
     .where(
       and(
-        eq(studySessions.status, "planned"),
-        gte(studySessions.scheduledAt, startOfWeek(weekOf)),
-        lt(studySessions.scheduledAt, addDays(startOfWeek(weekOf), 7)),
+        isNotNull(studySessions.scheduledAt),
+        gte(studySessions.scheduledAt, start),
+        lt(studySessions.scheduledAt, end),
       ),
     )
-    .all();
-  const totals = Array.from({ length: 7 }, () => 0);
-  const monday = startOfWeek(weekOf);
-  for (const row of rows) {
-    if (!row.scheduledAt) continue;
-    const offset = Math.floor(
-      (startOfDay(row.scheduledAt).getTime() - monday.getTime()) / 86_400_000,
-    );
-    if (offset >= 0 && offset < 7) {
-      totals[offset] = (totals[offset] ?? 0) + (row.plannedMinutes ?? 0);
-    }
-  }
-  return totals;
+    .orderBy(asc(studySessions.scheduledAt))
+    .all()
+    .map(toBlockView);
 }
+
+/** Planned minutes per day for a week (Monday-first), for the week strip. */
 
 export interface TodayOverview {
   targetMinutes: number;

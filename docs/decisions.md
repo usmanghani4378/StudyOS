@@ -430,3 +430,44 @@ emojis, and template layouts.
 without per-screen rewrites. ARIA hardening continues (Focus pause now
 declares `aria-keyshortcuts="Space"`). The light theme is recoverable
 from git history (8ff67f6) if ever wanted again.
+
+
+## ADR-022 · 2026-08-31 · Planner becomes a drag-and-drop time grid
+
+**Status.** Accepted (Phase 2 of the 2026 mandate).
+
+**Context.** The planner was a column of day sheets plus a week ruler:
+reading the week meant scrolling, and rescheduling a block meant
+opening the dialog and retyping a time. The mandate asked for a real
+calendar surface mapped strictly onto the existing session engine.
+
+**Decision.** Adopt `@fullcalendar/react` (timegrid + interaction,
+pinned 6.1.21) in a `ssr:false` client wrapper, `PlannerCalendar`.
+
+- *Drag* reschedules a planned block through the existing
+  `updateBlockAction` `{id, scheduledAt}` — a direct datetime change,
+  deliberately not a slot-swap; *resize* writes `plannedMinutes`
+  clamped to 5–480. A rejected action reverts the visual move; the
+  calendar then refetches the visible range via `readBlocksAction`.
+- Only `planned` blocks are editable (enforced in the service, not the
+  UI): active/paused/completed/cancelled render as read-only evidence.
+- Slot select prefills the create dialog; block click opens the edit
+  dialog. The URL `?date=` seeds `initialDate`; navigation afterward
+  is client-side and range-refetched.
+- `readWeekPlannedMinutes` and the week-ruler/day-sheet components
+  are deleted; `readBlocksInRange` replaces them.
+- Theming is CSS variables only, scoped under `.studyos-calendar`
+  (globals.css): no FullCalendar default shadows or blue chrome.
+
+Same increment: the Focus/Today running instrument gained a flat
+circular progress ring (Framer Motion, ink stroke on a hairline track,
+same 1s linear budget, reduced-motion freeze) shown only when a
+planned duration exists; and session completion gained an opt-in
+WebAudio chime (two sine partials, 180ms fade-in, ~1.25s decay,
+preference in localStorage, zero assets/dependencies).
+
+**Consequences.** The planner engine is untouched — every mutation is
+an existing service action with existing guards, so the calendar is a
+view, not a second source of truth. FullCalendar adds ~100kB to the
+planner route only (dynamic import). The chime and ring ship dark-flat
+and silent by default.

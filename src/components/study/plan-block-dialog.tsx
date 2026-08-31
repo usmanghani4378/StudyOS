@@ -57,7 +57,9 @@ export function PlanBlockDialog({
       setSubjects(options.subjects);
       setTopics(options.topics);
       if (draft) {
-        setSubjectId(draft.subjectId);
+        // Create-prefill drafts (no id) may carry a slot time without a
+        // subject — fall back to the first option, like a blank create.
+        setSubjectId(draft.id ? draft.subjectId : draft.subjectId || options.subjects[0]?.id || "");
         setTopicId(draft.topicId ?? "");
       } else {
         setSubjectId((current) => current || options.subjects[0]?.id || "");

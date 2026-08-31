@@ -39,6 +39,14 @@ function invalidateStudyViews() {
 
 /* ---- Reads for client dialogs ------------------------------------------------ */
 
+/** Blocks in [startMs, endMs) for the planner calendar (read-only). */
+export async function readBlocksAction(
+  startMs: number,
+  endMs: number,
+): Promise<sessions.BlockView[]> {
+  return sessions.readBlocksInRange(new Date(startMs), new Date(endMs));
+}
+
 export async function readStartOptionsAction(): Promise<sessions.StartOptions> {
   return sessions.readStartOptions();
 }

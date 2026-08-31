@@ -126,15 +126,28 @@ primary Start action; the shell carries a quiet secondary Start.
 
 ## Content-width roles
 
-Today `880px` · Planner `1060px` · Subjects `880px` + 300px index ·
-Focus `560px` · Settings/Deferred `720px`.
+Today `880px` · Planner full-bleed calendar + 260px due rail · Subjects
+`880px` + 300px index · Focus `560px` · Settings/Deferred `720px`.
+
+## Calendar (Planner)
+
+FullCalendar time-grid themed flat via the `.studyos-calendar` scope:
+transparent page background, `rule` grid lines, ink toolbar buttons
+(raised fill, `rule-strong` border, no native shadows), mono tabular
+hour labels, 2px accent now-line, square-edged 1px-border events.
+Planned blocks carry a subject-accent border on `paper-raised`;
+running/paused use accent tints; completed/cancelled use ink evidence
+greys. Only planned blocks are editable (drag, resize, click).
 
 ## Motion
 
 Closed three-family budget (150ms ease-out; 500ms measurement widths;
 1000ms linear ruler) — clock/tick, state cross-fades, completion
-settle. Global `prefers-reduced-motion` kill switch covers every
-animation and transition. Hover changes color only.
+settle. The Focus pause ring (Framer Motion SVG stroke) joins the
+1000ms linear family: it advances on the same 1s budget as the ruler
+and freezes instantly under `prefers-reduced-motion`. Global kill
+switch covers every animation and transition. Hover changes color
+only.
 
 ## Iconography
 

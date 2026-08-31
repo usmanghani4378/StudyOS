@@ -336,3 +336,106 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/*
+ * FullCalendar overrides — deliberately OUTSIDE any @layer: the calendar
+ * injects its own unlayered styles at runtime, and unlayered beats every
+ * layer, so the flat theme must live at the same (unlayered) level with
+ * higher specificity (.studyos-calendar .fc ...).
+ */
+/*
+ * Planner calendar (FullCalendar) — flat neominimalist chrome. Scoped to
+ * .studyos-calendar; fills and rules only, shadows removed everywhere
+ * (including native fc buttons). See ADR-022.
+ */
+.studyos-calendar {
+  --fc-page-bg-color: transparent;
+  --fc-neutral-bg-color: transparent;
+  --fc-border-color: var(--color-rule);
+  --fc-today-bg-color: var(--color-ink-50);
+  --fc-now-indicator-color: var(--color-accent-600);
+  --fc-highlight-color: var(--color-ink-100);
+  --fc-event-bg-color: var(--color-paper-raised);
+  --fc-event-border-color: var(--color-rule-strong);
+  --fc-event-text-color: var(--color-ink-800);
+  font-size: 13px;
+}
+.studyos-calendar .fc {
+  height: 100%;
+}
+.studyos-calendar .fc .fc-button {
+  background-color: var(--color-paper-raised);
+  border: 1px solid var(--color-rule-strong);
+  color: var(--color-ink-700);
+  border-radius: 2px;
+  font-weight: 500;
+  box-shadow: none;
+  text-transform: none;
+  padding: 0.35rem 0.7rem;
+}
+.studyos-calendar .fc .fc-button:hover,
+.studyos-calendar .fc .fc-button:not(:disabled):active,
+.studyos-calendar .fc .fc-button-active {
+  background-color: var(--color-ink-100);
+  border-color: var(--color-rule-strong);
+  color: var(--color-ink-950);
+  box-shadow: none;
+}
+.studyos-calendar .fc .fc-button:focus-visible {
+  outline: 2px solid var(--color-accent-500);
+  outline-offset: 1px;
+  box-shadow: none;
+}
+.studyos-calendar .fc .fc-button:disabled {
+  background-color: transparent;
+  border-color: var(--color-rule);
+  color: var(--color-ink-500);
+}
+.studyos-calendar .fc .fc-toolbar-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-ink-950);
+}
+.studyos-calendar .fc .fc-col-header-cell {
+  background: transparent;
+  border-color: var(--color-rule);
+  color: var(--color-ink-500);
+  font-weight: 500;
+  padding: 0.5rem 0;
+}
+.studyos-calendar .fc .fc-timegrid-slot-label,
+.studyos-calendar .fc .fc-timegrid-axis {
+  color: var(--color-ink-500);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.studyos-calendar .fc .fc-timegrid-slot-label-cushion {
+  padding: 0 0.5rem;
+}
+.studyos-calendar .fc .fc-timegrid-slot {
+  height: 2.5rem;
+}
+.studyos-calendar .fc .fc-event {
+  border-radius: 2px;
+  border-width: 1px;
+  padding: 1px 3px;
+  font-size: 12px;
+}
+.studyos-calendar .fc .fc-event-main {
+  padding: 1px 2px;
+}
+.studyos-calendar .fc .fc-timegrid-now-indicator-line {
+  border-top-width: 2px;
+}
+.studyos-calendar .fc .fc-scrollgrid,
+.studyos-calendar .fc .fc-scrollgrid-section > td,
+.studyos-calendar .fc .fc-scrollgrid-section > th {
+  border-color: var(--color-rule);
+}
+.studyos-calendar .fc ::-webkit-scrollbar {
+  width: 8px;
+}
+.studyos-calendar .fc ::-webkit-scrollbar-thumb {
+  background: var(--color-rule-strong);
+}

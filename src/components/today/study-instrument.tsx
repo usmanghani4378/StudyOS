@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Pause, Play } from "lucide-react";
 
 import { pauseSessionAction, resumeSessionAction } from "@/lib/actions/study";
@@ -39,6 +41,8 @@ function RunningInstrument({ view }: { view: SessionView }) {
   const elapsed = useElapsed(view.session);
   const isPaused = view.session.status === "paused";
   const planned = view.session.plannedMinutes;
+  const plannedMs = planned !== null ? planned * 60_000 : 0;
+  const plannedRatio = plannedMs > 0 ? Math.min(1, elapsed / plannedMs) : 0;
 
   return (
     <section
@@ -81,20 +85,35 @@ function RunningInstrument({ view }: { view: SessionView }) {
           )}
         </div>
 
-        <div className="shrink-0 md:text-right">
-          <p
-            aria-label={`Elapsed ${formatClockMs(elapsed)}`}
-            className={cn(
-              "num text-3xl font-light tracking-tight transition-colors",
-              isPaused ? "text-ink-500" : "text-ink-950",
-            )}
-          >
-            {formatClockMs(elapsed)}
-          </p>
-          {planned !== null && (
-            <p className="num text-ink-500 mt-1.5 text-xs">of {formatMinutes(planned)} planned</p>
-          )}
-        </div>
+        {planned !== null ? (
+          // Planned session: the clock sits inside a flat progress ring that
+          // interpolates with the 1s tick (measurement is ink, not accent).
+          <ProgressRing progress={plannedRatio} className="shrink-0">
+            <p
+              aria-label={`Elapsed ${formatClockMs(elapsed)}`}
+              className={cn(
+                "num text-2xl font-light tracking-tight transition-colors",
+                isPaused ? "text-ink-500" : "text-ink-950",
+              )}
+            >
+              {formatClockMs(elapsed)}
+            </p>
+            <p className="num text-ink-500 text-2xs mt-1">of {formatMinutes(planned)} planned</p>
+          </ProgressRing>
+        ) : (
+          // Free session: no ring — no invented denominator.
+          <div className="shrink-0 md:text-right">
+            <p
+              aria-label={`Elapsed ${formatClockMs(elapsed)}`}
+              className={cn(
+                "num text-3xl font-light tracking-tight transition-colors",
+                isPaused ? "text-ink-500" : "text-ink-950",
+              )}
+            >
+              {formatClockMs(elapsed)}
+            </p>
+          </div>
+        )}
       </div>
 
       <div className="border-rule mt-6 flex items-center gap-2 border-t pt-4">
@@ -167,5 +186,59 @@ function ReadyToStudy({ nextBlock }: { nextBlock: BlockView | null }) {
         <Play size={14} aria-hidden /> Start studying
       </Button>
     </section>
+  );
+}
+
+/**
+ * A flat circular progress ring (Framer Motion): the stroke interpolates
+ * toward the new fraction every second — the same 1s linear budget as the
+ * Focus ruler — and freezes instantly for reduced-motion users. Track is a
+ * hairline rule; the fill is ink. Square line caps keep it strict.
+ */
+function ProgressRing({
+  progress,
+  children,
+  size = 176,
+  className,
+}: {
+  progress: number;
+  children: ReactNode;
+  size?: number;
+  className?: string;
+}) {
+  const reduce = useReducedMotion();
+  const stroke = 3;
+  const radius = (size - stroke) / 2;
+  const circumference = 2 * Math.PI * radius;
+
+  return (
+    <div className={cn("relative", className)} style={{ width: size, height: size }}>
+      <svg width={size} height={size} aria-hidden className="absolute inset-0 -rotate-90">
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke="var(--color-rule)"
+          strokeWidth={stroke}
+        />
+        <motion.circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke="var(--color-ink-900)"
+          strokeWidth={stroke}
+          strokeLinecap="butt"
+          strokeDasharray={circumference}
+          initial={{ strokeDashoffset: circumference }}
+          animate={{ strokeDashoffset: circumference * (1 - progress) }}
+          transition={reduce ? { duration: 0 } : { duration: 1, ease: "linear" }}
+        />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+        {children}
+      </div>
+    </div>
   );
 }

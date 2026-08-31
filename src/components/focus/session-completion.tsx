@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Volume2 } from "lucide-react";
 
 import { finishSessionAction } from "@/lib/actions/study";
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,7 @@ export function SessionCompletion({
   onDone: () => void;
 }) {
   const save = useAction(finishSessionAction);
+  const chime = useFinishChime();
 
   const [notes, setNotes] = useState("");
   const [understanding, setUnderstanding] = useState<number | null>(null);
@@ -160,10 +162,19 @@ export function SessionCompletion({
             </p>
           )}
 
-          <div className="flex items-center justify-between pt-1">
-            <p className="text-2xs text-ink-400">
-              Saving records this as permanent study evidence.
-            </p>
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div className="flex items-center gap-3">
+              <p className="text-2xs text-ink-400">Saving records this as permanent evidence.</p>
+              <button
+                type="button"
+                onClick={chime.toggle}
+                aria-pressed={chime.enabled}
+                className="text-2xs text-ink-500 hover:bg-ink-100 hover:text-ink-900 flex h-7 items-center gap-1.5 rounded-xs px-2 transition-colors"
+              >
+                <Volume2 size={12} aria-hidden />
+                Finish chime · {chime.enabled ? "on" : "off"}
+              </button>
+            </div>
             <div className="flex gap-2">
               <Button size="sm" variant="ghost" disabled={save.pending} onClick={onDone}>
                 Discard notes
@@ -229,4 +240,71 @@ function Scale({ value, onChange }: { value: number | null; onChange: (next: num
       ))}
     </div>
   );
+}
+
+/*
+ * The finish chime: opt-in, persisted locally (no account, no backend
+ * field), and synthesized with WebAudio — no audio assets, no libraries.
+ * Fade in over 180ms, fade out by 1.25s; two sine partials a fifth apart.
+ */
+const CHIME_KEY = "studyos.chime";
+
+function playFinishChime() {
+  try {
+    const Ctx =
+      window.AudioContext ??
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    void ctx.resume();
+    const t0 = ctx.currentTime + 0.02;
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.0001, t0);
+    master.gain.exponentialRampToValueAtTime(0.12, t0 + 0.18);
+    master.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.25);
+    master.connect(ctx.destination);
+    for (const frequency of [784, 1174.66]) {
+      const osc = ctx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.value = frequency;
+      const oscGain = ctx.createGain();
+      oscGain.gain.value = 0.5;
+      osc.connect(oscGain).connect(master);
+      osc.start(t0);
+      osc.stop(t0 + 1.3);
+    }
+    setTimeout(() => void ctx.close().catch(() => undefined), 1600);
+  } catch {
+    // Audio unavailable or blocked — the chime is optional by design.
+  }
+}
+
+function useFinishChime() {
+  const [enabled, setEnabled] = useState(false);
+  const played = useRef(false);
+
+  useEffect(() => {
+    const stored = localStorage.getItem(CHIME_KEY) === "on";
+    setEnabled(stored);
+    // Fires once, as the completion panel appears — "the block finished".
+    if (stored && !played.current) {
+      played.current = true;
+      playFinishChime();
+    }
+  }, []);
+
+  function toggle() {
+    setEnabled((current) => {
+      const next = !current;
+      try {
+        localStorage.setItem(CHIME_KEY, next ? "on" : "off");
+      } catch {
+        // Storage unavailable — the choice lasts for this session.
+      }
+      if (next) playFinishChime(); // preview on enable
+      return next;
+    });
+  }
+
+  return { enabled, toggle };
 }
