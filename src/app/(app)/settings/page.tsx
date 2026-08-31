@@ -178,8 +178,10 @@ export default function SettingsPage() {
         </SettingsSection>
 
         <p className="section-rule text-ink-500 pt-5 text-[13px] leading-6">
-          StudyOS keeps all data in a single local SQLite file. Nothing is sent anywhere; removing
-          the file removes everything.
+          StudyOS keeps all data in a single local SQLite file; removing the file removes
+          everything. The tutor is the single exception: questions sent to it travel to
+          Google&apos;s Gemini API under your own key ({`GEMINI_API_KEY`}), and its conversations
+          are never stored.
         </p>
       </div>
     </div>

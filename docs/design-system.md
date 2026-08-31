@@ -127,7 +127,18 @@ primary Start action; the shell carries a quiet secondary Start.
 ## Content-width roles
 
 Today `880px` · Planner full-bleed calendar + 260px due rail · Subjects
-`880px` + 300px index · Focus `560px` · Settings/Deferred `720px`.
+`880px` + 300px index · Focus `560px` · Tutor `720px` ·
+Settings/Deferred `720px`.
+
+## Tutor
+
+A transcript, not a chat app: rule-separated turns with section-label
+speakers (You / Tutor), no bubbles, no avatars. Answers are plain
+paragraph text (whitespace-pre-wrap, unicode math) with mono fenced
+code blocks on `paper-raised`. The composer is a bare textarea — Enter
+asks, Shift+Enter breaks a line — sticky to the viewport floor on
+`paper`, with a Stop control while streaming. Empty states offer real
+first questions; unconfigured renders numbered setup steps.
 
 ## Calendar (Planner)
 

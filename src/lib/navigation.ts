@@ -3,6 +3,7 @@ import {
   ChartNoAxesColumn,
   FileQuestion,
   Library,
+  MessageSquareText,
   NotebookPen,
   Repeat,
   Settings2,
@@ -53,6 +54,14 @@ export const subjectsNav: NavItem = {
     "The curriculum as structured data: subjects, their topics, and syllabus references.",
 };
 
+export const tutorNav: NavItem = {
+  href: "/tutor",
+  label: "Tutor",
+  icon: MessageSquareText,
+  description:
+    "Ask the hard questions: derivations that will not resolve, limits that behave strangely, code that returns the wrong answer.",
+};
+
 export const practiceNav: NavItem = {
   href: "/practice",
   label: "Practice",
@@ -85,7 +94,7 @@ export const settingsNav: NavItem = {
 export const navigation: readonly NavSection[] = [
   {
     title: "Study",
-    items: [todayNav, planNav, subjectsNav],
+    items: [todayNav, planNav, subjectsNav, tutorNav],
   },
   {
     title: "Practice & review",

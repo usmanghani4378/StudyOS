@@ -471,3 +471,44 @@ an existing service action with existing guards, so the calendar is a
 view, not a second source of truth. FullCalendar adds ~100kB to the
 planner route only (dynamic import). The chime and ring ship dark-flat
 and silent by default.
+
+
+## ADR-023 · 2026-08-31 · The tutor: streaming Gemini behind an inert default
+
+**Status.** Accepted (Phase 3, final increment of the 2026 mandate).
+
+**Context.** The mandate authorized one AI surface: a streaming tutor
+for the questions study materials cannot answer — physics derivations,
+mathematics limits, Python behavior — on the student's own Google API
+key. StudyOS is otherwise local-only; that posture had to survive.
+
+**Decision.** Install `ai` + `@ai-sdk/react` + `@google/genai` and ship
+`/tutor` over `POST /api/chat`.
+
+- *Composition.* `@google/genai` (2.x) has no Vercel-AI-SDK provider
+  bridge, so the route streams Google's chunks through the SDK's
+  official `createUIMessageStream` / `createUIMessageStreamResponse`
+  (`start` -> `text-delta*` -> `finish`) instead of a custom
+  `LanguageModel` adapter or hand-rolled SSE. `useChat` consumes that
+  protocol natively; only text parts exist.
+- *Inert by default.* No `GEMINI_API_KEY` -> the route answers 503 and
+  `/tutor` renders three setup steps instead of a composer. The key
+  never reaches the client. Model defaults to `gemini-2.5-flash`,
+  overridable via `GEMINI_MODEL`.
+- *Local-first preserved.* Conversations live in page memory only — no
+  table, no session, no persistence; leaving the page ends them. The
+  route validates input (zod, text parts only, last 24 turns, 8k
+  chars/part) and has no database access at all.
+- *Voice.* A system prompt fixes the tutor as a board-exam coach
+  (FBISE HSSC-II ICS): numbered steps before results, rules named,
+  syllabus honesty, unicode math and fenced code only — the surface
+  deliberately renders no markdown emphasis.
+- *Privacy copy.* Settings and `/tutor` now state the one exception in
+  plain words: tutor questions travel to Google's Gemini API under the
+  student's key; everything else stays in the local SQLite file.
+
+**Consequences.** The dependency budget grows by three packages, all
+exercised (protocol, client hook, model transport). A future KaTeX
+pass could render real math if the answers outgrow unicode; that needs
+its own question first. The engine, schema, and services are
+untouched.
